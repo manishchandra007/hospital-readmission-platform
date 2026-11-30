@@ -19,7 +19,7 @@ A full-stack machine-learning project. It predicts whether a diabetic patient is
 | ML | scikit-learn, pandas, Jupyter | Standard, easy to explain |
 | Model saving | joblib | Saves the whole Pipeline in one file |
 | Backend | FastAPI | Fast, automatic Swagger docs at `/docs` |
-| Database | SQLAlchemy, with **SQLite** locally and **PostgreSQL** on Render | Same code for both; only `DATABASE_URL` changes |
+| Database | SQLAlchemy, with **SQLite** locally and **MySQL 8** (free cloud MySQL, e.g. Aiven) for the live site | Same code for both; only `DATABASE_URL` changes |
 | Login | **bcrypt** + **JWT** + roles | bcrypt keeps passwords safe, JWT proves who you are, and roles decide what you can see |
 | Frontend | HTML, Bootstrap 5, JavaScript, Chart.js | No build step; FastAPI serves it |
 | Testing | pytest (23 tests) + Postman collection (41 checks) | Covers both the model and the APIs |
@@ -55,7 +55,7 @@ hospital-readmission-platform/
 ├── static/                       ← index, patient, records, hospital, government pages
 ├── tests/                        ← pytest tests
 ├── postman/                      ← Postman collection
-├── render.yaml                   ← Render deployment (web app + free PostgreSQL)
+├── render.yaml                   ← Render deployment (web app; database = cloud MySQL)
 └── requirements.txt
 ```
 
@@ -122,6 +122,14 @@ uvicorn app.main:app --reload
 
 A local SQLite file `readmission.db` is created and filled with demo data on first start. Delete it to reset.
 
+**Use MySQL locally instead** (optional): create an empty database, then point `DATABASE_URL` at it before starting:
+```powershell
+# Windows PowerShell
+$env:DATABASE_URL = "mysql://root:YOUR_PASSWORD@127.0.0.1:3306/readmission"
+uvicorn app.main:app --reload
+```
+Tables and demo data are created automatically on first start.
+
 **Re-train the model** (optional, takes about 1 minute):
 ```bash
 python -m ml.train
@@ -137,6 +145,7 @@ jupyter notebook ml/readmission_model.ipynb
 ```bash
 pytest -q
 ```
+To run the same tests on MySQL, set `TEST_DATABASE_URL` to an **empty** MySQL database, e.g. `mysql://root:YOUR_PASSWORD@127.0.0.1:3306/readmission_test`.
 
 ## Demo logins
 
@@ -161,16 +170,25 @@ pytest -q
    git remote add origin https://github.com/<your-username>/hospital-readmission-platform.git
    git push -u origin main
    ```
-2. Go to https://render.com and sign in with GitHub.
-3. Click **New + → Blueprint**, pick your repository, then click **Apply**. `render.yaml` creates:
+2. **Create a free cloud MySQL database** (Render does not offer MySQL itself). For example on https://aiven.io:
+   sign up → **Create service** → **MySQL** → **Free** plan → create. When it is running, copy the
+   **Service URI** from the overview page. It looks like
+   `mysql://avnadmin:PASSWORD@mysql-xxxx.aivencloud.com:12345/defaultdb?ssl-mode=REQUIRED`.
+3. Go to https://render.com and sign in with GitHub.
+4. Click **New + → Blueprint**, pick your repository, then click **Apply**. `render.yaml` creates:
    - the **web service** (`pip install -r requirements.txt`, then `uvicorn app.main:app`);
-   - a **free PostgreSQL database**, connected automatically through `DATABASE_URL`;
    - a random `SECRET_KEY` for JWT.
-4. Wait for the build to finish. Your public URL looks like `https://readmission-platform.onrender.com`. This is step 16, **URL generation**.
 
-**Things to know about Render's free plan** *(this was my understanding when I wrote it; please check Render's current pricing page)*:
+   When asked for **`DATABASE_URL`**, paste the MySQL Service URI. Leave `MYSQL_SSL_CA` empty, or paste
+   the contents of the provider's **CA certificate** (`ca.pem`) so the server's identity is verified too.
+   The connection is always encrypted.
+5. Wait for the build to finish. Tables and demo data are created in MySQL automatically on first start.
+   Your public URL looks like `https://readmission-platform.onrender.com`. This is step 16, **URL generation**.
+
+**Things to know about the free plans** *(this was my understanding when I wrote it; please check the providers' current pricing pages)*:
 - The app **sleeps after about 15 minutes** without visits. The first request after that can take about a minute, so open the site a few minutes before your demo.
-- Free PostgreSQL databases **expire after about 30 days**. If yours expires, create a new one, or recreate the Blueprint. Demo data is loaded again automatically.
+- The website and the database both run in the cloud, so **your laptop does not need to be on**.
+- Free cloud MySQL plans may be paused after a long period without use; if so, resume it from the provider's dashboard.
 - `render.yaml` sets `PYTHON_VERSION=3.13.1`. If Render rejects that version, change it to any Python 3.13.x or 3.12.x that Render lists.
 
 ## Test with Postman

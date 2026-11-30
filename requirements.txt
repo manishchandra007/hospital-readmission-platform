@@ -2,7 +2,9 @@
 fastapi==0.165.0
 uvicorn[standard]==0.54.0
 SQLAlchemy==2.1.9
-psycopg[binary]==3.3.9       # PostgreSQL driver (used on Render)
+PyMySQL==1.2.4               # MySQL driver (used on Render with a cloud MySQL database)
+cryptography==50.0.2         # needed by PyMySQL for MySQL 8 logins
+psycopg[binary]==3.3.9       # PostgreSQL driver (optional; lets DATABASE_URL point to PostgreSQL too)
 PyJWT==2.15.0
 bcrypt==5.0.0
 # Machine learning (versions must match the ones used to train the saved model)

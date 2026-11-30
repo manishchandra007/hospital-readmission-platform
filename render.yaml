@@ -1,5 +1,6 @@
-# Render Blueprint: creates the web app AND a free PostgreSQL database.
-# On render.com: New + -> Blueprint -> pick this GitHub repo -> Apply.
+# Render Blueprint: creates the web app. The database is a free cloud MySQL (e.g. Aiven).
+# On render.com: New + -> Blueprint -> pick this GitHub repo -> Apply,
+# then paste the MySQL connection URL into DATABASE_URL (see README).
 services:
   - type: web
     name: readmission-platform
@@ -14,11 +15,6 @@ services:
       - key: SECRET_KEY
         generateValue: true          # random secret for signing JWT tokens
       - key: DATABASE_URL
-        fromDatabase:
-          name: readmission-db
-          property: connectionString
-
-databases:
-  - name: readmission-db
-    plan: free
-    databaseName: readmission
+        sync: false                  # paste your MySQL URL: mysql://user:password@host:port/defaultdb?ssl-mode=REQUIRED
+      - key: MYSQL_SSL_CA
+        sync: false                  # optional: paste the provider's CA certificate (ca.pem) to verify the server

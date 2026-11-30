@@ -28,8 +28,10 @@ TEST_DB = Path(__file__).resolve().parent / "test.db"
 if TEST_DB.exists():
     TEST_DB.unlink()
 
-# Force the application to use the test database
-os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB.as_posix()}"
+# Force the application to use the test database.
+# Set TEST_DATABASE_URL (e.g. mysql://root@127.0.0.1:3306/readmission_test, an EMPTY database)
+# to run the same tests against MySQL instead of SQLite.
+os.environ["DATABASE_URL"] = os.getenv("TEST_DATABASE_URL", f"sqlite:///{TEST_DB.as_posix()}")
 
 # Add project root to Python path
 sys.path.insert(

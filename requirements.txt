@@ -1,0 +1,15 @@
+# Web app
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+SQLAlchemy==2.1.9
+psycopg[binary]==3.3.9       # PostgreSQL driver (used on Render)
+PyJWT==2.15.0
+bcrypt==5.0.0
+# Machine learning (versions must match the ones used to train the saved model)
+scikit-learn==1.9.1
+numpy==2.5.3
+pandas==3.0.5
+joblib==1.6.0
+# Testing
+pytest==9.1.1
+httpx==0.29.0

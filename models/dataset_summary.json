@@ -1,0 +1,187 @@
+{
+  "total_encounters": 99340,
+  "unique_patients": 69987,
+  "overall_rate": 0.1139,
+  "by_age": [
+    {
+      "group": "<30",
+      "patients": 2499,
+      "rate": 0.1116
+    },
+    {
+      "group": "30-50",
+      "patients": 13371,
+      "rate": 0.1083
+    },
+    {
+      "group": "50-70",
+      "patients": 39118,
+      "rate": 0.1063
+    },
+    {
+      "group": "70+",
+      "patients": 44352,
+      "rate": 0.1224
+    }
+  ],
+  "by_gender": [
+    {
+      "group": "Female",
+      "patients": 53454,
+      "rate": 0.1146
+    },
+    {
+      "group": "Male",
+      "patients": 45886,
+      "rate": 0.113
+    }
+  ],
+  "by_race": [
+    {
+      "group": "AfricanAmerican",
+      "patients": 18772,
+      "rate": 0.1145
+    },
+    {
+      "group": "Asian",
+      "patients": 628,
+      "rate": 0.1035
+    },
+    {
+      "group": "Caucasian",
+      "patients": 74220,
+      "rate": 0.1153
+    },
+    {
+      "group": "Hispanic",
+      "patients": 2017,
+      "rate": 0.1051
+    },
+    {
+      "group": "Other",
+      "patients": 1471,
+      "rate": 0.0979
+    },
+    {
+      "group": "Unknown",
+      "patients": 2232,
+      "rate": 0.0842
+    }
+  ],
+  "by_diag_group": [
+    {
+      "group": "Circulatory",
+      "patients": 29680,
+      "rate": 0.1169
+    },
+    {
+      "group": "Diabetes",
+      "patients": 8661,
+      "rate": 0.131
+    },
+    {
+      "group": "Digestive",
+      "patients": 9333,
+      "rate": 0.1082
+    },
+    {
+      "group": "Genitourinary",
+      "patients": 5002,
+      "rate": 0.1104
+    },
+    {
+      "group": "Injury",
+      "patients": 6851,
+      "rate": 0.1241
+    },
+    {
+      "group": "Musculoskeletal",
+      "patients": 4935,
+      "rate": 0.0954
+    },
+    {
+      "group": "Neoplasms",
+      "patients": 3131,
+      "rate": 0.1089
+    },
+    {
+      "group": "Other",
+      "patients": 17813,
+      "rate": 0.117
+    },
+    {
+      "group": "Respiratory",
+      "patients": 13934,
+      "rate": 0.1006
+    }
+  ],
+  "by_hospital": [
+    {
+      "group": "Blue Lotus Hospital",
+      "patients": 10367,
+      "rate": 0.1144
+    },
+    {
+      "group": "Green Valley Hospital",
+      "patients": 11751,
+      "rate": 0.1117
+    },
+    {
+      "group": "Harmony Medical Centre",
+      "patients": 10829,
+      "rate": 0.1124
+    },
+    {
+      "group": "Meadow View Hospital",
+      "patients": 15632,
+      "rate": 0.1056
+    },
+    {
+      "group": "Riverside Health Centre",
+      "patients": 11747,
+      "rate": 0.1131
+    },
+    {
+      "group": "Silver Oak Hospital",
+      "patients": 12198,
+      "rate": 0.1123
+    },
+    {
+      "group": "Sunrise Care Hospital",
+      "patients": 26816,
+      "rate": 0.1212
+    }
+  ],
+  "by_district": [
+    {
+      "group": "Hyderabad",
+      "patients": 42448,
+      "rate": 0.1154
+    },
+    {
+      "group": "Karimnagar",
+      "patients": 12198,
+      "rate": 0.1123
+    },
+    {
+      "group": "Khammam",
+      "patients": 10829,
+      "rate": 0.1124
+    },
+    {
+      "group": "Nizamabad",
+      "patients": 10367,
+      "rate": 0.1144
+    },
+    {
+      "group": "Ranga Reddy",
+      "patients": 11751,
+      "rate": 0.1117
+    },
+    {
+      "group": "Warangal",
+      "patients": 11747,
+      "rate": 0.1131
+    }
+  ]
+}

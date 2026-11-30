@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patient – Risk Check</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand navbar-dark bg-primary">
+  <div class="container">
+    <span class="navbar-brand">🏥 Patient</span>
+    <div class="navbar-nav me-auto">
+      <a class="nav-link active" href="/patient.html">Risk check &amp; booking</a>
+      <a class="nav-link" href="/records.html">My Records</a>
+    </div>
+    <span class="navbar-text me-3" data-username></span>
+    <button class="btn btn-sm btn-light" onclick="API.logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card p-4">
+        <h5>Enter your report details</h5>
+        <p class="text-muted small">Every field is optional. Leave anything you don't know blank and the model
+          fills it in with a typical value. The more you fill in, the more accurate the result.</p>
+        <form id="risk-form">
+          <div class="mb-3"><label class="form-label">Your district</label>
+            <select class="form-select" name="district" id="district"><option value="">Use my profile district</option></select></div>
+          <div class="row g-2" id="fields"></div>
+          <button class="btn btn-primary w-100 mt-3">Predict my risk</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div id="result" class="d-none">
+        <div class="risk-box mb-3" id="risk-box">
+          <div class="small text-uppercase">30-day readmission risk</div>
+          <div class="display-6 fw-bold" id="risk-level"></div>
+          <div id="risk-prob"></div>
+          <div class="small mt-1" id="risk-fields"></div>
+        </div>
+        <div class="card p-3 mb-3">
+          <h6>Top reasons</h6>
+          <ul id="reasons" class="mb-0"></ul>
+        </div>
+        <div class="card p-3 mb-3">
+          <h6>Suggested hospitals <small class="text-muted" id="rec-group"></small></h6>
+          <p class="small text-muted mb-2">Ranked by how few similar patients were readmitted within 30 days.</p>
+          <div id="rec-note" class="alert alert-info small py-2 d-none"></div>
+          <div class="row g-2" id="rec-cards"></div>
+          <hr>
+          <h6>Or book a different hospital</h6>
+          <div class="row g-2">
+            <div class="col-md-6"><select class="form-select" id="other-hospital"></select></div>
+            <div class="col-md-6"><button class="btn btn-outline-primary w-100" onclick="bookOther()">Book this hospital</button></div>
+          </div>
+          <div class="row g-2 mt-1">
+            <div class="col-md-5"><input type="date" class="form-control" id="book-date"></div>
+            <div class="col-md-7"><input class="form-control" id="book-reason" placeholder="Reason (optional)"></div>
+          </div>
+        </div>
+        <div class="card p-3 mb-3">
+          <h6>Diet tips</h6>
+          <ul id="diet" class="mb-0 small"></ul>
+        </div>
+      </div>
+      <div id="placeholder" class="card p-4 text-center text-muted">Your result will appear here.</div>
+    </div>
+  </div>
+
+  <div class="card p-4 mt-4">
+    <h5>My appointments</h5>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>#</th><th>Hospital</th><th>District</th><th>Date</th><th>Risk</th><th>Status</th><th></th></tr></thead>
+        <tbody id="bookings"></tbody>
+      </table>
+    </div>
+  </div>
+  <p class="disclaimer mt-3" data-disclaimer></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script>
+  requireRole("patient");
+  let lastAssessment = null;
+
+  const NUMERIC = [
+    ["age", "Age (years)"], ["time_in_hospital", "Days in hospital (last stay)"],
+    ["num_lab_procedures", "Number of lab tests"], ["num_procedures", "Number of procedures"],
+    ["num_medications", "Number of medicines"], ["number_diagnoses", "Number of diagnoses"],
+    ["number_inpatient", "Hospital admissions (past year)"], ["number_emergency", "Emergency visits (past year)"],
+    ["number_outpatient", "Outpatient visits (past year)"],
+  ];
+  const CATEGORICAL = [
+    ["gender", "Gender"], ["diag_group", "Main health problem"], ["admission_type", "Admission type"],
+    ["a1c_result", "HbA1c test"], ["max_glu_serum", "Glucose serum test"], ["insulin", "Insulin"],
+    ["diabetes_med", "On diabetes medicine?"], ["med_change", "Medicine changed in hospital?"],
+  ];
+  const NICE = { Ch: "Yes, changed", No: "No" };
+
+  loadDisclaimer().then(meta => {
+    const box = document.getElementById("fields");
+    NUMERIC.forEach(([k, label]) => box.insertAdjacentHTML("beforeend",
+      `<div class="col-6"><label class="form-label small mb-0">${label}</label>
+       <input class="form-control form-control-sm" type="number" min="0" step="1" name="${k}" placeholder="Don't know"></div>`));
+    CATEGORICAL.forEach(([k, label]) => {
+      const opts = meta.options[k].map(o => `<option value="${esc(o)}">${esc(k === "med_change" ? NICE[o] : o)}</option>`).join("");
+      box.insertAdjacentHTML("beforeend", `<div class="col-6"><label class="form-label small mb-0">${label}</label>
+       <select class="form-select form-select-sm" name="${k}"><option value="">Don't know</option>${opts}</select></div>`);
+    });
+    const d = document.getElementById("district");
+    meta.districts.forEach(x => d.add(new Option(x, x)));
+    const other = document.getElementById("other-hospital");
+    meta.hospitals.forEach(h => other.add(new Option(`${h.name} (${h.district})`, h.id)));
+  });
+
+  document.getElementById("risk-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const body = {};
+    for (const [k, v] of new FormData(e.target)) {
+      if (v === "") continue;               // blank = null -> model imputes it
+      body[k] = NUMERIC.some(n => n[0] === k) ? Number(v) : v;
+    }
+    try {
+      const r = await API.post("/api/patient/predict", body);
+      lastAssessment = r;
+      showResult(r);
+    } catch (err) { toast(err.message, "danger"); }
+  };
+
+  function showResult(r) {
+    document.getElementById("placeholder").classList.add("d-none");
+    document.getElementById("result").classList.remove("d-none");
+    const box = document.getElementById("risk-box");
+    box.className = "risk-box mb-3 risk-" + r.risk_level;
+    document.getElementById("risk-level").textContent = r.risk_level + " risk";
+    document.getElementById("risk-prob").textContent = `Model score: ${(r.probability * 100).toFixed(1)} / 100`;
+    document.getElementById("risk-fields").textContent =
+      `Based on ${r.fields_provided} of ${r.fields_total} details (the rest were filled in automatically).`;
+
+    const reasons = document.getElementById("reasons");
+    reasons.innerHTML = r.reasons.length ? r.reasons.map(x =>
+      `<li><b>${esc(x.label)}</b>: ${esc(x.value)} <span class="badge text-bg-${x.impact > 0 ? "danger" : "success"}">${esc(x.direction)}</span>
+       <span class="text-muted small">(typical: ${esc(x.typical)})</span></li>`).join("")
+      : "<li class='text-muted'>Not enough details to explain. Add more report values for reasons.</li>";
+
+    const rec = r.recommendation;
+    document.getElementById("rec-group").textContent = `for “${rec.diag_group}” patients`;
+    const note = document.getElementById("rec-note");
+    note.classList.toggle("d-none", !rec.note);
+    note.textContent = rec.note || "";
+    const cards = [];
+    if (rec.best_in_district) cards.push(["Best in your district", rec.best_in_district]);
+    if (rec.best_in_state && (!rec.best_in_district || rec.best_in_state.id !== rec.best_in_district.id))
+      cards.push(["Best in Telangana", rec.best_in_state]);
+    else if (rec.best_in_state) cards[0][0] = "Best in your district and in Telangana";
+    document.getElementById("rec-cards").innerHTML = cards.map(([title, h]) => `
+      <div class="col-md-6"><div class="border rounded p-2 h-100">
+        <div class="small text-primary fw-bold">${title}</div>
+        <div class="fw-bold">${esc(h.name)}</div>
+        <div class="small text-muted">${esc(h.district)} · ${esc(h.specialties)}</div>
+        <div class="small">Similar patients treated: <b>${h.similar_patients.toLocaleString()}</b></div>
+        <div class="small">Readmitted within 30 days: <b>${pct(h.similar_readmission_rate)}</b></div>
+        <button class="btn btn-sm btn-primary mt-2" onclick="book(${h.id})">Book appointment</button>
+      </div></div>`).join("");
+
+    document.getElementById("diet").innerHTML = r.diet_tips.map(t => `<li>${esc(t)}</li>`).join("");
+  }
+
+  async function book(hospitalId) {
+    try {
+      await API.post("/api/patient/bookings", {
+        hospital_id: hospitalId, assessment_id: lastAssessment ? lastAssessment.id : null,
+        preferred_date: document.getElementById("book-date").value,
+        reason: document.getElementById("book-reason").value,
+      });
+      toast("Booking requested. The hospital will accept it soon.");
+      loadBookings();
+    } catch (err) { toast(err.message, "danger"); }
+  }
+  function bookOther() { book(Number(document.getElementById("other-hospital").value)); }
+
+  async function cancelBooking(id) {
+    try { await API.del(`/api/patient/bookings/${id}`); toast("Booking cancelled", "secondary"); loadBookings(); }
+    catch (err) { toast(err.message, "danger"); }
+  }
+
+  async function loadBookings() {
+    const rows = await API.get("/api/patient/bookings");
+    document.getElementById("bookings").innerHTML = rows.length ? rows.map(b => `<tr>
+      <td>${b.id}</td><td>${esc(b.hospital_name)}</td><td>${esc(b.hospital_district)}</td>
+      <td>${esc(b.preferred_date || "–")}</td><td>${riskBadge(b.risk_level)}</td><td>${statusBadge(b.status)}</td>
+      <td>${["Requested", "Booked"].includes(b.status) ? `<button class="btn btn-sm btn-outline-danger" onclick="cancelBooking(${b.id})">Cancel</button>` : ""}</td>
+    </tr>`).join("") : `<tr><td colspan="7" class="text-muted">No appointments yet.</td></tr>`;
+  }
+  loadBookings();
+</script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Government Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container">
+    <span class="navbar-brand">🏛️ Telangana Health Dashboard</span>
+    <span class="navbar-text me-3 ms-auto" data-username></span>
+    <button class="btn btn-sm btn-light" onclick="API.logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#t-overview">Overview</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-model">ML model</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-hospitals">Hospitals</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-users">Users</button></li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- OVERVIEW -->
+    <div class="tab-pane fade show active" id="t-overview">
+      <div class="row g-3 mb-3" id="kpis"></div>
+      <div class="d-flex gap-2 mb-3 flex-wrap">
+        <span class="me-2 align-self-center small text-muted">Export CSV:</span>
+        <button class="btn btn-sm btn-outline-dark" onclick="API.download('/api/gov/export/hospitals.csv','hospitals.csv')">Hospitals</button>
+        <button class="btn btn-sm btn-outline-dark" onclick="API.download('/api/gov/export/districts.csv','districts.csv')">Districts</button>
+        <button class="btn btn-sm btn-outline-dark" onclick="API.download('/api/gov/export/bookings.csv','bookings.csv')">Bookings</button>
+      </div>
+      <div class="row g-3">
+        <div class="col-lg-6"><div class="card p-3"><h6>30-day readmission rate by hospital</h6><div class="chart-box"><canvas id="c-hosp"></canvas></div></div></div>
+        <div class="col-lg-6"><div class="card p-3"><h6>Hospital load (bookings by status)</h6><div class="chart-box"><canvas id="c-load"></canvas></div></div></div>
+        <div class="col-12"><div class="card p-3"><h6>District heatmap <small class="text-muted">— colour = readmission rate in the dataset; grey = no partner hospital yet</small></h6>
+          <div class="heat-grid" id="heat"></div></div></div>
+        <div class="col-lg-6"><div class="card p-3"><h6>Readmission rate by diagnosis group</h6><div class="chart-box"><canvas id="c-diag"></canvas></div></div></div>
+        <div class="col-lg-6"><div class="card p-3"><h6>Readmission rate by age group</h6><div class="chart-box"><canvas id="c-age"></canvas></div></div></div>
+        <div class="col-lg-4"><div class="card p-3"><h6>By gender</h6><div class="chart-box"><canvas id="c-gender"></canvas></div></div></div>
+        <div class="col-lg-4"><div class="card p-3"><h6>By race (dataset)</h6><div class="chart-box"><canvas id="c-race"></canvas></div></div></div>
+        <div class="col-lg-4"><div class="card p-3"><h6>App predictions by risk level</h6><div class="chart-box"><canvas id="c-risk"></canvas></div></div></div>
+        <div class="col-12"><div class="card p-3"><h6>Hospital table</h6><div class="table-responsive"><table class="table table-sm">
+          <thead><tr><th>Hospital</th><th>District</th><th>Beds</th><th>Dataset patients</th><th>Readmission rate</th><th>Requested</th><th>Booked</th><th>Completed</th></tr></thead>
+          <tbody id="hosp-table"></tbody></table></div></div></div>
+      </div>
+    </div>
+
+    <!-- MODEL -->
+    <div class="tab-pane fade" id="t-model">
+      <div class="row g-3">
+        <div class="col-lg-6"><div class="card p-3"><h6>Model comparison (test set)</h6><div class="table-responsive"><table class="table table-sm">
+          <thead><tr><th>Model</th><th>CV AUC</th><th>Test AUC</th><th>Recall</th><th>Precision</th><th>F1</th></tr></thead>
+          <tbody id="model-table"></tbody></table></div>
+          <p class="small text-muted mb-0" id="model-best"></p></div></div>
+        <div class="col-lg-6"><div class="card p-3"><h6>Does the risk level work? (actual readmission rate in each level, test set)</h6><div class="chart-box"><canvas id="c-levels"></canvas></div></div></div>
+        <div class="col-12"><div class="card p-3"><h6>Fairness check: model performance by subgroup</h6><div class="table-responsive"><table class="table table-sm">
+          <thead><tr><th>Attribute</th><th>Group</th><th>Patients</th><th>AUC</th><th>Recall</th><th>Actual rate</th></tr></thead>
+          <tbody id="subgroups"></tbody></table></div></div></div>
+      </div>
+    </div>
+
+    <!-- HOSPITALS CRUD -->
+    <div class="tab-pane fade" id="t-hospitals">
+      <div class="row g-3">
+        <div class="col-lg-4"><div class="card p-3">
+          <h6 id="h-form-title">Add hospital</h6>
+          <form id="h-form">
+            <input type="hidden" name="id">
+            <div class="mb-2"><label class="form-label small">Name</label><input class="form-control form-control-sm" name="name" required></div>
+            <div class="mb-2"><label class="form-label small">District</label><select class="form-select form-select-sm" name="district" id="h-district" required></select></div>
+            <div class="mb-2"><label class="form-label small">Specialties</label><input class="form-control form-control-sm" name="specialties"></div>
+            <div class="row g-2 mb-2"><div class="col"><label class="form-label small">Beds</label><input class="form-control form-control-sm" type="number" name="beds" value="100" min="1"></div>
+              <div class="col"><label class="form-label small">Phone</label><input class="form-control form-control-sm" name="phone"></div></div>
+            <button class="btn btn-sm btn-primary">Save</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="resetHospitalForm()">Clear</button>
+          </form>
+        </div></div>
+        <div class="col-lg-8"><div class="card p-3"><div class="table-responsive"><table class="table table-sm">
+          <thead><tr><th>Name</th><th>District</th><th>Specialties</th><th>Beds</th><th></th></tr></thead>
+          <tbody id="h-list"></tbody></table></div></div></div>
+      </div>
+    </div>
+
+    <!-- USERS CRUD -->
+    <div class="tab-pane fade" id="t-users">
+      <div class="row g-3">
+        <div class="col-lg-4"><div class="card p-3">
+          <h6>Create user</h6>
+          <form id="u-form">
+            <div class="mb-2"><label class="form-label small">Role</label>
+              <select class="form-select form-select-sm" name="role" id="u-role"><option>patient</option><option>hospital</option><option>government</option></select></div>
+            <div class="mb-2 d-none" id="u-hosp-box"><label class="form-label small">Hospital</label><select class="form-select form-select-sm" name="hospital_id" id="u-hosp"></select></div>
+            <div class="mb-2"><label class="form-label small">Full name</label><input class="form-control form-control-sm" name="full_name"></div>
+            <div class="row g-2 mb-2"><div class="col"><label class="form-label small">Username</label><input class="form-control form-control-sm" name="username" required minlength="3"></div>
+              <div class="col"><label class="form-label small">Password</label><input class="form-control form-control-sm" name="password" required minlength="6"></div></div>
+            <div class="mb-2"><label class="form-label small">District</label><select class="form-select form-select-sm" name="district" id="u-district"><option value="">–</option></select></div>
+            <button class="btn btn-sm btn-primary">Create</button>
+          </form>
+        </div></div>
+        <div class="col-lg-8"><div class="card p-3">
+          <select class="form-select form-select-sm w-auto mb-2" id="u-filter" onchange="loadUsers()"><option value="">All roles</option><option>patient</option><option>hospital</option><option>government</option></select>
+          <div class="table-responsive"><table class="table table-sm">
+          <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>District / hospital</th><th>Active</th><th></th></tr></thead>
+          <tbody id="u-list"></tbody></table></div></div></div>
+      </div>
+    </div>
+  </div>
+  <p class="disclaimer mt-3" data-disclaimer></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="/js/api.js"></script>
+<script>
+  const me = requireRole("government");
+  const charts = {};
+  function chart(id, config) {
+    if (charts[id]) charts[id].destroy();
+    config.options = Object.assign({ maintainAspectRatio: false, plugins: { legend: { display: config.type !== "bar" } } }, config.options || {});
+    charts[id] = new Chart(document.getElementById(id), config);
+  }
+  const pctAxis = { y: { ticks: { callback: v => v + "%" }, beginAtZero: true } };
+  const asPct = arr => arr.map(x => x === null ? null : +(x * 100).toFixed(2));
+
+  loadDisclaimer().then(meta => {
+    ["h-district", "u-district"].forEach(id => meta.districts.forEach(d => document.getElementById(id).add(new Option(d, d))));
+  });
+
+  async function loadDashboard() {
+    const d = await API.get("/api/gov/dashboard");
+    const k = d.kpis;
+    document.getElementById("kpis").innerHTML = [
+      ["Registered patients", k.patients], ["Hospitals", k.hospitals], ["Risk predictions", k.assessments],
+      ["High-risk predictions", k.high_risk_assessments], ["Bookings", k.bookings], ["Waiting for acceptance", k.pending_bookings],
+      ["Dataset encounters", k.dataset_encounters.toLocaleString()], ["Dataset 30-day readmission", pct(k.dataset_readmission_rate)],
+    ].map(([l, v]) => `<div class="col-6 col-md-3"><div class="card p-3 kpi"><div class="label">${l}</div><div class="value">${v}</div></div></div>`).join("");
+
+    const H = d.hospitals;
+    chart("c-hosp", { type: "bar", data: { labels: H.map(h => h.name), datasets: [{ data: asPct(H.map(h => h.readmission_rate)), backgroundColor: "#0d6efd" }] }, options: { scales: pctAxis } });
+    chart("c-load", { type: "bar", data: { labels: H.map(h => h.name), datasets: [
+      { label: "Requested", data: H.map(h => h.requested), backgroundColor: "#6c757d" },
+      { label: "Booked", data: H.map(h => h.booked), backgroundColor: "#0d6efd" },
+      { label: "Completed", data: H.map(h => h.completed), backgroundColor: "#198754" }] },
+      options: { plugins: { legend: { display: true } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } } });
+    document.getElementById("hosp-table").innerHTML = H.map(h => `<tr><td>${esc(h.name)}</td><td>${esc(h.district)}</td><td>${h.beds}</td>
+      <td>${h.dataset_patients.toLocaleString()}</td><td>${pct(h.readmission_rate)}</td><td>${h.requested}</td><td>${h.booked}</td><td>${h.completed}</td></tr>`).join("");
+
+    // District heatmap: colour from green (low) to red (high)
+    const rates = d.districts.filter(x => x.readmission_rate !== null).map(x => x.readmission_rate);
+    const lo = Math.min(...rates), hi = Math.max(...rates);
+    document.getElementById("heat").innerHTML = d.districts.map(x => {
+      let bg = "#e9ecef";
+      if (x.readmission_rate !== null) {
+        const t = hi > lo ? (x.readmission_rate - lo) / (hi - lo) : 0.5;
+        bg = `hsl(${120 - 120 * t}, 70%, 75%)`;
+      }
+      return `<div class="heat-cell" style="background:${bg}"><b>${esc(x.district)}</b><br>
+        ${x.hospitals ? `${x.hospitals} hospital(s) · ${pct(x.readmission_rate)}` : "No partner hospital"}<br>
+        <span class="text-muted">${x.assessments} app prediction(s)${x.high_risk_share !== null ? ", " + pct(x.high_risk_share) + " high" : ""}</span></div>`;
+    }).join("");
+
+    chart("c-diag", { type: "bar", data: { labels: d.diag_groups.map(g => g.group), datasets: [{ data: asPct(d.diag_groups.map(g => g.rate)), backgroundColor: "#6f42c1" }] }, options: { scales: pctAxis } });
+    const dem = d.demographics;
+    chart("c-age", { type: "bar", data: { labels: dem.age.map(g => g.group), datasets: [{ data: asPct(dem.age.map(g => g.rate)), backgroundColor: "#fd7e14" }] }, options: { scales: pctAxis } });
+    chart("c-gender", { type: "bar", data: { labels: dem.gender.map(g => g.group), datasets: [{ data: asPct(dem.gender.map(g => g.rate)), backgroundColor: "#20c997" }] }, options: { scales: pctAxis } });
+    chart("c-race", { type: "bar", data: { labels: dem.race.map(g => g.group), datasets: [{ data: asPct(dem.race.map(g => g.rate)), backgroundColor: "#0dcaf0" }] }, options: { scales: pctAxis } });
+    const rl = d.app_risk_levels;
+    chart("c-risk", { type: "doughnut", data: { labels: ["Low", "Medium", "High"], datasets: [{ data: [rl.Low, rl.Medium, rl.High], backgroundColor: ["#198754", "#ffc107", "#dc3545"] }] } });
+
+    // Model tab
+    const m = d.model;
+    document.getElementById("model-table").innerHTML = Object.entries(m.test_comparison).map(([name, t]) => `<tr class="${name === m.name ? "table-success" : ""}">
+      <td>${esc(name)}${name === m.name ? " ✓" : ""}</td><td>${m.cv_comparison[name].cv_roc_auc_mean}</td><td>${t.roc_auc}</td><td>${t.recall}</td><td>${t.precision}</td><td>${t.f1}</td></tr>`).join("") +
+      `<tr class="table-primary"><td><b>${esc(m.name)} (tuned)</b></td><td>–</td><td>${m.test_metrics.roc_auc}</td><td>${m.test_metrics.recall}</td><td>${m.test_metrics.precision}</td><td>${m.test_metrics.f1}</td></tr>`;
+    document.getElementById("model-best").textContent = `Best: ${m.name}. GridSearchCV parameters: ${JSON.stringify(m.best_params)}`;
+    const lv = m.risk_level_actual_rates;
+    chart("c-levels", { type: "bar", data: { labels: ["Low", "Medium", "High"], datasets: [{ data: asPct([lv.Low, lv.Medium, lv.High]), backgroundColor: ["#198754", "#ffc107", "#dc3545"] }] }, options: { scales: pctAxis } });
+    document.getElementById("subgroups").innerHTML = Object.entries(m.subgroups).flatMap(([attr, rows]) => rows.map(r =>
+      `<tr><td>${esc(attr)}</td><td>${esc(r.group)}</td><td>${r.n.toLocaleString()}</td><td>${r.roc_auc}</td><td>${r.recall}</td><td>${pct(r.actual_rate)}</td></tr>`)).join("");
+  }
+
+  // ---------------- Hospitals CRUD ----------------
+  let hospitals = [];
+  async function loadHospitals() {
+    hospitals = await API.get("/api/gov/hospitals");
+    document.getElementById("h-list").innerHTML = hospitals.map(h => `<tr><td>${esc(h.name)}</td><td>${esc(h.district)}</td>
+      <td class="small">${esc(h.specialties)}</td><td>${h.beds}</td>
+      <td class="text-nowrap"><button class="btn btn-sm btn-outline-primary" onclick="editHospital(${h.id})">Edit</button>
+      <button class="btn btn-sm btn-outline-danger" onclick="deleteHospital(${h.id})">Delete</button></td></tr>`).join("");
+    const sel = document.getElementById("u-hosp");
+    sel.innerHTML = "";
+    hospitals.forEach(h => sel.add(new Option(h.name, h.id)));
+  }
+  function editHospital(id) {
+    const h = hospitals.find(x => x.id === id), f = document.getElementById("h-form");
+    ["id", "name", "district", "specialties", "beds", "phone"].forEach(k => f[k].value = h[k]);
+    document.getElementById("h-form-title").textContent = "Edit hospital";
+  }
+  function resetHospitalForm() { document.getElementById("h-form").reset(); document.getElementById("h-form").id.value = ""; document.getElementById("h-form-title").textContent = "Add hospital"; }
+  async function deleteHospital(id) {
+    if (!confirm("Delete this hospital, its bookings and its statistics?")) return;
+    try { await API.del(`/api/gov/hospitals/${id}`); toast("Hospital deleted", "secondary"); refreshAll(); }
+    catch (err) { toast(err.message, "danger"); }
+  }
+  document.getElementById("h-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const id = f.id; delete f.id; f.beds = Number(f.beds);
+    try {
+      if (id) await API.put(`/api/gov/hospitals/${id}`, f); else await API.post("/api/gov/hospitals", f);
+      toast("Hospital saved"); resetHospitalForm(); refreshAll();
+    } catch (err) { toast(err.message, "danger"); }
+  };
+
+  // ---------------- Users CRUD ----------------
+  document.getElementById("u-role").onchange = (e) => document.getElementById("u-hosp-box").classList.toggle("d-none", e.target.value !== "hospital");
+  async function loadUsers() {
+    const role = document.getElementById("u-filter").value;
+    const users = await API.get("/api/gov/users" + (role ? `?role=${role}` : ""));
+    document.getElementById("u-list").innerHTML = users.map(u => `<tr>
+      <td>${esc(u.username)}</td><td>${esc(u.full_name)}</td><td>${esc(u.role)}</td>
+      <td class="small">${esc(u.hospital_name || u.district || "–")}</td>
+      <td><div class="form-check form-switch"><input class="form-check-input" type="checkbox" ${u.is_active ? "checked" : ""} ${u.id === me.id ? "disabled" : ""} onchange="toggleUser(${u.id}, this.checked)"></div></td>
+      <td>${u.id === me.id ? "" : `<button class="btn btn-sm btn-outline-danger" onclick="deleteUser(${u.id})">Delete</button>`}</td></tr>`).join("");
+  }
+  async function toggleUser(id, active) {
+    try { await API.put(`/api/gov/users/${id}`, { is_active: active }); toast(active ? "User enabled" : "User disabled", "secondary"); }
+    catch (err) { toast(err.message, "danger"); loadUsers(); }
+  }
+  async function deleteUser(id) {
+    if (!confirm("Delete this user and all their records?")) return;
+    try { await API.del(`/api/gov/users/${id}`); toast("User deleted", "secondary"); loadUsers(); }
+    catch (err) { toast(err.message, "danger"); }
+  }
+  document.getElementById("u-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    if (f.role !== "hospital") delete f.hospital_id; else f.hospital_id = Number(f.hospital_id);
+    if (!f.district) f.district = null;
+    try { await API.post("/api/gov/users", f); toast("User created"); e.target.reset(); loadUsers(); }
+    catch (err) { toast(err.message, "danger"); }
+  };
+
+  function refreshAll() { loadDashboard(); loadHospitals(); loadUsers(); }
+  refreshAll();
+</script>
+</body>
+</html>

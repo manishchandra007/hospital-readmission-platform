@@ -1,0 +1,5 @@
+# Extra packages only needed to run the Jupyter notebook
+-r requirements.txt
+jupyter
+matplotlib
+seaborn

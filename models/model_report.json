@@ -1,0 +1,237 @@
+{
+  "trained_at": "2026-11-30 20:57:39",
+  "dataset": "UCI Diabetes 130-US Hospitals 1999-2008 (id 296), CC BY 4.0",
+  "rows_after_cleaning": 99340,
+  "train_rows": 79567,
+  "test_rows": 19773,
+  "positive_rate": 0.1139,
+  "features": [
+    "age",
+    "time_in_hospital",
+    "num_lab_procedures",
+    "num_procedures",
+    "num_medications",
+    "number_outpatient",
+    "number_emergency",
+    "number_inpatient",
+    "number_diagnoses",
+    "gender",
+    "admission_type",
+    "diag_group",
+    "a1c_result",
+    "max_glu_serum",
+    "insulin",
+    "diabetes_med",
+    "med_change"
+  ],
+  "cv_comparison": {
+    "Logistic Regression": {
+      "cv_roc_auc_mean": 0.6364,
+      "cv_roc_auc_std": 0.0051,
+      "seconds": 1.5
+    },
+    "Decision Tree": {
+      "cv_roc_auc_mean": 0.6267,
+      "cv_roc_auc_std": 0.0061,
+      "seconds": 1.7
+    },
+    "Random Forest": {
+      "cv_roc_auc_mean": 0.6443,
+      "cv_roc_auc_std": 0.006,
+      "seconds": 6.1
+    }
+  },
+  "test_comparison": {
+    "Logistic Regression": {
+      "roc_auc": 0.642,
+      "accuracy": 0.6591,
+      "precision": 0.1687,
+      "recall": 0.5102,
+      "f1": 0.2536,
+      "confusion_matrix": {
+        "tn": 11887,
+        "fp": 5642,
+        "fn": 1099,
+        "tp": 1145
+      }
+    },
+    "Decision Tree": {
+      "roc_auc": 0.6286,
+      "accuracy": 0.6255,
+      "precision": 0.1609,
+      "recall": 0.5455,
+      "f1": 0.2485,
+      "confusion_matrix": {
+        "tn": 11145,
+        "fp": 6384,
+        "fn": 1020,
+        "tp": 1224
+      }
+    },
+    "Random Forest": {
+      "roc_auc": 0.6483,
+      "accuracy": 0.6528,
+      "precision": 0.173,
+      "recall": 0.5446,
+      "f1": 0.2625,
+      "confusion_matrix": {
+        "tn": 11686,
+        "fp": 5843,
+        "fn": 1022,
+        "tp": 1222
+      }
+    }
+  },
+  "best_model": "Random Forest",
+  "best_params": {
+    "model__max_depth": 12,
+    "model__min_samples_leaf": 50,
+    "model__n_estimators": 250
+  },
+  "best_cv_roc_auc": 0.6448,
+  "test_metrics": {
+    "roc_auc": 0.6486,
+    "accuracy": 0.6454,
+    "precision": 0.1701,
+    "recall": 0.5477,
+    "f1": 0.2596,
+    "confusion_matrix": {
+      "tn": 11532,
+      "fp": 5997,
+      "fn": 1015,
+      "tp": 1229
+    }
+  },
+  "risk_thresholds": {
+    "low_below": 0.4284,
+    "high_from": 0.5074
+  },
+  "risk_level_actual_rates": {
+    "Low": 0.0654,
+    "Medium": 0.0994,
+    "High": 0.1757
+  },
+  "subgroups": {
+    "gender": [
+      {
+        "group": "Female",
+        "n": 10726,
+        "roc_auc": 0.6529,
+        "recall": 0.5643,
+        "f1": 0.2605,
+        "actual_rate": 0.1145
+      },
+      {
+        "group": "Male",
+        "n": 9047,
+        "roc_auc": 0.6434,
+        "recall": 0.5276,
+        "f1": 0.2583,
+        "actual_rate": 0.1123
+      }
+    ],
+    "age_band": [
+      {
+        "group": "30-50",
+        "n": 2666,
+        "roc_auc": 0.6694,
+        "recall": 0.4741,
+        "f1": 0.253,
+        "actual_rate": 0.1013
+      },
+      {
+        "group": "50-70",
+        "n": 7823,
+        "roc_auc": 0.6602,
+        "recall": 0.5165,
+        "f1": 0.2738,
+        "actual_rate": 0.1126
+      },
+      {
+        "group": "70+",
+        "n": 8752,
+        "roc_auc": 0.6132,
+        "recall": 0.5777,
+        "f1": 0.2412,
+        "actual_rate": 0.1169
+      },
+      {
+        "group": "<30",
+        "n": 532,
+        "roc_auc": 0.8137,
+        "recall": 0.7857,
+        "f1": 0.4701,
+        "actual_rate": 0.1316
+      }
+    ],
+    "race": [
+      {
+        "group": "AfricanAmerican",
+        "n": 3697,
+        "roc_auc": 0.6346,
+        "recall": 0.5414,
+        "f1": 0.2471,
+        "actual_rate": 0.1079
+      },
+      {
+        "group": "Asian",
+        "n": 116,
+        "roc_auc": 0.6547,
+        "recall": 0.4,
+        "f1": 0.1905,
+        "actual_rate": 0.0862
+      },
+      {
+        "group": "Caucasian",
+        "n": 14813,
+        "roc_auc": 0.6508,
+        "recall": 0.5541,
+        "f1": 0.2655,
+        "actual_rate": 0.1172
+      },
+      {
+        "group": "Hispanic",
+        "n": 398,
+        "roc_auc": 0.6828,
+        "recall": 0.5556,
+        "f1": 0.2516,
+        "actual_rate": 0.0905
+      },
+      {
+        "group": "Other",
+        "n": 302,
+        "roc_auc": 0.6798,
+        "recall": 0.5161,
+        "f1": 0.2759,
+        "actual_rate": 0.1026
+      },
+      {
+        "group": "Unknown",
+        "n": 447,
+        "roc_auc": 0.5703,
+        "recall": 0.3438,
+        "f1": 0.1401,
+        "actual_rate": 0.0716
+      }
+    ]
+  },
+  "baseline_values": {
+    "age": 65.0,
+    "time_in_hospital": 4.0,
+    "num_lab_procedures": 44.0,
+    "num_procedures": 1.0,
+    "num_medications": 15.0,
+    "number_outpatient": 0.0,
+    "number_emergency": 0.0,
+    "number_inpatient": 0.0,
+    "number_diagnoses": 8.0,
+    "gender": "Female",
+    "admission_type": "Emergency",
+    "diag_group": "Circulatory",
+    "a1c_result": "Not tested",
+    "max_glu_serum": "Not tested",
+    "insulin": "No",
+    "diabetes_med": "Yes",
+    "med_change": "No"
+  }
+}

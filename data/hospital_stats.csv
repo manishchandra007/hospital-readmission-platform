@@ -1,0 +1,64 @@
+hospital_name,hospital_district,diag_group,patients,readmitted
+Blue Lotus Hospital,Nizamabad,Circulatory,1937,253
+Blue Lotus Hospital,Nizamabad,Diabetes,632,76
+Blue Lotus Hospital,Nizamabad,Digestive,1771,175
+Blue Lotus Hospital,Nizamabad,Genitourinary,473,57
+Blue Lotus Hospital,Nizamabad,Injury,557,61
+Blue Lotus Hospital,Nizamabad,Musculoskeletal,397,45
+Blue Lotus Hospital,Nizamabad,Neoplasms,249,37
+Blue Lotus Hospital,Nizamabad,Other,3304,376
+Blue Lotus Hospital,Nizamabad,Respiratory,1047,106
+Green Valley Hospital,Ranga Reddy,Circulatory,2537,301
+Green Valley Hospital,Ranga Reddy,Diabetes,784,95
+Green Valley Hospital,Ranga Reddy,Digestive,906,100
+Green Valley Hospital,Ranga Reddy,Genitourinary,610,57
+Green Valley Hospital,Ranga Reddy,Injury,1892,221
+Green Valley Hospital,Ranga Reddy,Musculoskeletal,1508,135
+Green Valley Hospital,Ranga Reddy,Neoplasms,342,38
+Green Valley Hospital,Ranga Reddy,Other,1894,219
+Green Valley Hospital,Ranga Reddy,Respiratory,1278,147
+Harmony Medical Centre,Khammam,Circulatory,2063,257
+Harmony Medical Centre,Khammam,Diabetes,575,81
+Harmony Medical Centre,Khammam,Digestive,730,73
+Harmony Medical Centre,Khammam,Genitourinary,487,56
+Harmony Medical Centre,Khammam,Injury,590,91
+Harmony Medical Centre,Khammam,Musculoskeletal,396,40
+Harmony Medical Centre,Khammam,Neoplasms,274,27
+Harmony Medical Centre,Khammam,Other,3345,343
+Harmony Medical Centre,Khammam,Respiratory,2369,249
+Meadow View Hospital,Hyderabad,Circulatory,3405,413
+Meadow View Hospital,Hyderabad,Diabetes,940,116
+Meadow View Hospital,Hyderabad,Digestive,1244,129
+Meadow View Hospital,Hyderabad,Genitourinary,768,81
+Meadow View Hospital,Hyderabad,Injury,904,105
+Meadow View Hospital,Hyderabad,Musculoskeletal,701,65
+Meadow View Hospital,Hyderabad,Neoplasms,1091,105
+Meadow View Hospital,Hyderabad,Other,2415,274
+Meadow View Hospital,Hyderabad,Respiratory,4164,363
+Riverside Health Centre,Warangal,Circulatory,2639,349
+Riverside Health Centre,Warangal,Diabetes,1699,195
+Riverside Health Centre,Warangal,Digestive,2197,229
+Riverside Health Centre,Warangal,Genitourinary,513,45
+Riverside Health Centre,Warangal,Injury,760,95
+Riverside Health Centre,Warangal,Musculoskeletal,517,45
+Riverside Health Centre,Warangal,Neoplasms,316,36
+Riverside Health Centre,Warangal,Other,1750,207
+Riverside Health Centre,Warangal,Respiratory,1356,127
+Silver Oak Hospital,Karimnagar,Circulatory,5574,615
+Silver Oak Hospital,Karimnagar,Diabetes,634,82
+Silver Oak Hospital,Karimnagar,Digestive,763,80
+Silver Oak Hospital,Karimnagar,Genitourinary,1127,130
+Silver Oak Hospital,Karimnagar,Injury,692,76
+Silver Oak Hospital,Karimnagar,Musculoskeletal,410,36
+Silver Oak Hospital,Karimnagar,Neoplasms,267,27
+Silver Oak Hospital,Karimnagar,Other,1595,206
+Silver Oak Hospital,Karimnagar,Respiratory,1136,118
+Sunrise Care Hospital,Hyderabad,Circulatory,11525,1281
+Sunrise Care Hospital,Hyderabad,Diabetes,3397,490
+Sunrise Care Hospital,Hyderabad,Digestive,1722,224
+Sunrise Care Hospital,Hyderabad,Genitourinary,1024,126
+Sunrise Care Hospital,Hyderabad,Injury,1456,201
+Sunrise Care Hospital,Hyderabad,Musculoskeletal,1006,105
+Sunrise Care Hospital,Hyderabad,Neoplasms,592,71
+Sunrise Care Hospital,Hyderabad,Other,3510,459
+Sunrise Care Hospital,Hyderabad,Respiratory,2584,292

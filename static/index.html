@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Readmission Risk & Care Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-primary">
+  <div class="container"><span class="navbar-brand">🏥 Readmission Risk &amp; Care — Telangana</span></div>
+</nav>
+
+<div class="container py-4">
+  <div class="hero p-4 p-md-5 mb-4">
+    <h1 class="fw-bold">Predict hospital readmission risk</h1>
+    <p class="lead mb-0">Patients check their 30-day readmission risk and book the hospital with the best
+      results for similar patients. Hospitals manage appointments. The government monitors the whole state.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card p-4">
+        <ul class="nav nav-pills mb-3">
+          <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#login-tab">Login</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#register-tab">Patient sign up</button></li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="login-tab">
+            <form id="login-form">
+              <div class="mb-3"><label class="form-label">Username</label>
+                <input class="form-control" name="username" required autocomplete="username"></div>
+              <div class="mb-3"><label class="form-label">Password</label>
+                <input class="form-control" name="password" type="password" required autocomplete="current-password"></div>
+              <button class="btn btn-primary w-100">Login</button>
+              <p class="form-text mt-2">Patients, hospitals and the government all log in here. You go to your own dashboard automatically.</p>
+            </form>
+          </div>
+          <div class="tab-pane fade" id="register-tab">
+            <form id="register-form">
+              <div class="mb-2"><label class="form-label">Full name</label><input class="form-control" name="full_name" required></div>
+              <div class="row g-2 mb-2">
+                <div class="col"><label class="form-label">Username</label><input class="form-control" name="username" required minlength="3"></div>
+                <div class="col"><label class="form-label">Password</label><input class="form-control" name="password" type="password" required minlength="6"></div>
+              </div>
+              <div class="row g-2 mb-2">
+                <div class="col"><label class="form-label">Age</label><input class="form-control" name="age" type="number" min="0" max="120"></div>
+                <div class="col"><label class="form-label">Gender</label>
+                  <select class="form-select" name="gender"><option value="">–</option><option>Male</option><option>Female</option></select></div>
+              </div>
+              <div class="mb-3"><label class="form-label">District (Telangana)</label>
+                <select class="form-select" name="district" id="reg-district"><option value="">–</option></select>
+                <div class="form-text">We only store your district, never your full address.</div></div>
+              <button class="btn btn-success w-100">Create account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card p-4 h-100">
+        <h5>Demo logins</h5>
+        <table class="table table-sm">
+          <thead><tr><th>Role</th><th>Username</th><th>Password</th></tr></thead>
+          <tbody>
+            <tr><td>Government</td><td><code>admin</code></td><td><code>Admin@123</code></td></tr>
+            <tr><td>Hospital</td><td><code>sunrise</code>, <code>meadowview</code>, <code>greenvalley</code>, <code>riverside</code>, <code>silveroak</code>, <code>bluelotus</code>, <code>harmony</code></td><td><code>Hospital@123</code></td></tr>
+            <tr><td>Patient</td><td><code>ravi</code>, <code>lakshmi</code>, <code>arjun</code></td><td><code>Patient@123</code></td></tr>
+          </tbody>
+        </table>
+        <h6 class="mt-2">How it works</h6>
+        <ol class="small mb-3">
+          <li>A patient enters whatever report values they have (every field is optional).</li>
+          <li>The ML model predicts Low, Medium or High risk and shows the top 3 reasons.</li>
+          <li>The app suggests the hospital in their district, and the best in the state, that had the fewest readmissions for similar patients.</li>
+          <li>The patient books; the hospital accepts, sees the history and records the diagnosis.</li>
+          <li>The government dashboard shows trends across Telangana.</li>
+        </ol>
+        <a href="/docs" class="btn btn-outline-secondary btn-sm" target="_blank">Open API docs (Swagger)</a>
+        <p class="disclaimer mt-3 mb-0" data-disclaimer></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script>
+  const u = API.user();
+  if (API.token() && u) window.location.href = homeFor(u.role);
+
+  loadDisclaimer().then(meta => {
+    if (!meta) return;
+    const sel = document.getElementById("reg-district");
+    meta.districts.forEach(d => sel.add(new Option(d, d)));
+  });
+
+  document.getElementById("login-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    try {
+      const data = await API.post("/api/auth/login", f);
+      API.save(data);
+      window.location.href = homeFor(data.user.role);
+    } catch (err) { toast(err.message, "danger"); }
+  };
+
+  document.getElementById("register-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    Object.keys(f).forEach(k => { if (f[k] === "") f[k] = null; });
+    if (f.age !== null) f.age = parseInt(f.age);
+    try {
+      const data = await API.post("/api/auth/register", f);
+      API.save(data);
+      window.location.href = homeFor("patient");
+    } catch (err) { toast(err.message, "danger"); }
+  };
+</script>
+</body>
+</html>

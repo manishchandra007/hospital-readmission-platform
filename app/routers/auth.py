@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.database import engine, get_db
 from app.ml_service import load_report
 from app.models import Hospital, User
 from app.schemas import LoginIn, RegisterIn
@@ -63,4 +63,5 @@ def meta(db: Session = Depends(get_db)):
 
 @router.get("/health", tags=["Health"])
 def health():
-    return {"status": "ok"}
+    # "database" shows which engine is in use: sqlite (local), mysql (live site) or postgresql
+    return {"status": "ok", "database": engine.dialect.name}

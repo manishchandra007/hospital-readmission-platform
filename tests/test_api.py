@@ -3,7 +3,7 @@ from tests.conftest import login
 
 
 def test_health_and_website(client):
-    assert client.get("/api/health").json() == {"status": "ok"}
+    assert client.get("/api/health").json()["status"] == "ok"
     assert "Readmission" in client.get("/").text
 
 

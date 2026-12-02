@@ -197,6 +197,16 @@ def tune(train: pd.DataFrame, best_name: str):
     return search
 
 
+def score_distribution(test_prob: np.ndarray) -> dict:
+    """How model scores are spread over the test patients.
+    Used to show a patient where their score sits ("higher than 95 of 100 patients")."""
+    edges = np.round(np.arange(0, 1.0001, 0.05), 2)
+    counts, _ = np.histogram(test_prob, bins=edges)
+    return {"bin_edges": [float(e) for e in edges],
+            "share": [round(float(c) / len(test_prob), 4) for c in counts],
+            "percentiles": [round(float(q), 4) for q in np.quantile(test_prob, np.linspace(0, 1, 101))]}
+
+
 def dataset_summary(df: pd.DataFrame) -> dict:
     """Pre-computed numbers for the government dashboard charts."""
     def rate_table(series):
@@ -289,6 +299,7 @@ def main():
         "test_metrics": test_metrics,
         "risk_thresholds": {"low_below": round(float(low_cut), 4), "high_from": round(float(high_cut), 4)},
         "risk_level_actual_rates": level_rates,
+        "score_distribution": score_distribution(test_prob),
         "subgroups": {"gender": subgroup_metrics(test_sub, test_prob, "gender"),
                       "age_band": subgroup_metrics(test_sub, test_prob, "age_band"),
                       "race": subgroup_metrics(test_sub, test_prob, "race")},

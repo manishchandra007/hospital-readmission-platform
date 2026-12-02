@@ -3,98 +3,113 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Patient – Risk Check</title>
+  <title>ReadmitIQ · Risk check</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="/css/style.css" rel="stylesheet">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-<nav class="navbar navbar-expand navbar-dark bg-primary">
-  <div class="container">
-    <span class="navbar-brand">🏥 Patient</span>
-    <div class="navbar-nav me-auto">
-      <a class="nav-link active" href="/patient.html">Risk check &amp; booking</a>
-      <a class="nav-link" href="/records.html">My Records</a>
-    </div>
-    <span class="navbar-text me-3" data-username></span>
-    <button class="btn btn-sm btn-light" onclick="API.logout()">Logout</button>
-  </div>
-</nav>
+<header id="dd-header"></header>
 
-<div class="container py-4">
-  <div class="row g-4">
-    <div class="col-lg-6">
-      <div class="card p-4">
-        <h5>Enter your report details</h5>
-        <p class="text-muted small">Every field is optional. Leave anything you don't know blank and the model
-          fills it in with a typical value. The more you fill in, the more accurate the result.</p>
-        <form id="risk-form">
-          <div class="mb-3"><label class="form-label">Your district</label>
-            <select class="form-select" name="district" id="district"><option value="">Use my profile district</option></select></div>
-          <div class="row g-2" id="fields"></div>
-          <button class="btn btn-primary w-100 mt-3">Predict my risk</button>
-        </form>
-      </div>
-    </div>
-
-    <div class="col-lg-6">
-      <div id="result" class="d-none">
-        <div class="risk-box mb-3" id="risk-box">
-          <div class="small text-uppercase">30-day readmission risk</div>
-          <div class="display-6 fw-bold" id="risk-level"></div>
-          <div id="risk-prob"></div>
-          <div class="small mt-1" id="risk-fields"></div>
-        </div>
-        <div class="card p-3 mb-3">
-          <h6>Top reasons</h6>
-          <ul id="reasons" class="mb-0"></ul>
-        </div>
-        <div class="card p-3 mb-3">
-          <h6>Suggested hospitals <small class="text-muted" id="rec-group"></small></h6>
-          <p class="small text-muted mb-2">Ranked by how few similar patients were readmitted within 30 days.</p>
-          <div id="rec-note" class="alert alert-info small py-2 d-none"></div>
-          <div class="row g-2" id="rec-cards"></div>
-          <hr>
-          <h6>Or book a different hospital</h6>
-          <div class="row g-2">
-            <div class="col-md-6"><select class="form-select" id="other-hospital"></select></div>
-            <div class="col-md-6"><button class="btn btn-outline-primary w-100" onclick="bookOther()">Book this hospital</button></div>
-          </div>
-          <div class="row g-2 mt-1">
-            <div class="col-md-5"><input type="date" class="form-control" id="book-date"></div>
-            <div class="col-md-7"><input class="form-control" id="book-reason" placeholder="Reason (optional)"></div>
-          </div>
-        </div>
-        <div class="card p-3 mb-3">
-          <h6>Diet tips</h6>
-          <ul id="diet" class="mb-0 small"></ul>
-        </div>
-      </div>
-      <div id="placeholder" class="card p-4 text-center text-muted">Your result will appear here.</div>
+<main class="dd-main">
+  <div class="page-head">
+    <div class="titles">
+      <span class="eyebrow">Patient · Risk check</span>
+      <h1 class="dd-h1">30-day readmission risk</h1>
     </div>
   </div>
 
-  <div class="card p-4 mt-4">
-    <h5>My appointments</h5>
+  <div class="grid-main">
+    <!-- Form -->
+    <section class="panel">
+      <div class="panel-head"><h2 class="panel-title">Your report values</h2><span class="caption">All optional</span></div>
+      <p class="caption mb-0">Leave anything you don't know blank; the model fills it with a typical value.
+        The more you enter, the more reliable the result.</p>
+      <form id="risk-form" style="display:flex;flex-direction:column;gap:16px">
+        <div><label class="form-label" for="district">District</label>
+          <select class="form-select" name="district" id="district"><option value="">Use my profile district</option></select></div>
+        <div class="field-grid" id="fields"></div>
+        <button class="btn btn-primary w-100" style="height:44px">Check my risk</button>
+      </form>
+    </section>
+
+    <!-- Result -->
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+      <section class="panel" id="placeholder">
+        <h2 class="panel-title">Your result will appear here</h2>
+        <ul class="caption mb-0" style="padding-left:18px;font-size:13.5px">
+          <li>Low, Medium or High risk, and where your score sits among 19,773 past patients</li>
+          <li>The three report values that move your score the most</li>
+          <li>Hospitals ranked by how few similar patients were readmitted, ready to book</li>
+          <li>Food advice for your condition</li>
+        </ul>
+      </section>
+
+      <div id="result" hidden style="display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span class="eyebrow" id="r-meta"></span>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <h2 class="dd-h1" style="font-size:26px" id="r-title"></h2><span id="r-pill"></span>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head"><h3 class="panel-title">Where your score sits</h3><span class="caption" id="dist-cap"></span></div>
+          <div class="dist" id="dist" role="img"></div>
+          <div class="dist-axis" id="dist-axis"></div>
+          <p class="caption mb-0" id="dist-legend"></p>
+        </section>
+
+        <section class="panel">
+          <h3 class="panel-title">What moves your score</h3>
+          <div class="impacts" id="reasons"></div>
+          <p class="caption mb-0">Each number is how much your score changes if that one value were typical.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h3 class="panel-title" id="rec-title">Hospitals</h3><span class="caption">% of similar patients readmitted · lower is better</span></div>
+          <div id="rec-note" class="notice" hidden></div>
+          <div class="dots" id="rec-dots"></div>
+          <div class="field-grid" style="border-top:1px solid var(--line);padding-top:16px">
+            <div><label class="form-label" for="book-date">Preferred date</label><input type="date" class="form-control" id="book-date"></div>
+            <div><label class="form-label" for="book-reason">Reason (optional)</label><input class="form-control" id="book-reason" placeholder="e.g. follow-up after discharge"></div>
+            <div><label class="form-label" for="other-hospital">Or choose any hospital</label><select class="form-select" id="other-hospital"></select></div>
+            <div style="display:flex;align-items:flex-end"><button type="button" class="btn btn-ghost w-100" style="height:40px" onclick="bookOther()">Book this hospital</button></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3 class="panel-title">Food advice</h3>
+          <ul class="mb-0" id="diet" style="padding-left:18px;font-size:14px;line-height:1.65"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section class="panel flush">
+    <div class="panel-head"><h2 class="panel-title">My appointments</h2><span class="caption">Cancel while a booking is still requested or booked</span></div>
     <div class="table-responsive">
       <table class="table">
         <thead><tr><th>#</th><th>Hospital</th><th>District</th><th>Date</th><th>Risk</th><th>Status</th><th></th></tr></thead>
         <tbody id="bookings"></tbody>
       </table>
     </div>
-  </div>
-  <p class="disclaimer mt-3" data-disclaimer></p>
-</div>
+  </section>
+</main>
+<footer class="dd-footer" data-disclaimer></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/api.js"></script>
 <script>
   requireRole("patient");
-  let lastAssessment = null;
+  let lastAssessment = null, META = null;
 
   const NUMERIC = [
     ["age", "Age (years)"], ["time_in_hospital", "Days in hospital (last stay)"],
-    ["num_lab_procedures", "Number of lab tests"], ["num_procedures", "Number of procedures"],
-    ["num_medications", "Number of medicines"], ["number_diagnoses", "Number of diagnoses"],
+    ["num_lab_procedures", "Lab tests"], ["num_procedures", "Procedures"],
+    ["num_medications", "Medicines"], ["number_diagnoses", "Diagnoses"],
     ["number_inpatient", "Hospital admissions (past year)"], ["number_emergency", "Emergency visits (past year)"],
     ["number_outpatient", "Outpatient visits (past year)"],
   ];
@@ -106,14 +121,15 @@
   const NICE = { Ch: "Yes, changed", No: "No" };
 
   loadDisclaimer().then(meta => {
+    META = meta;
     const box = document.getElementById("fields");
     NUMERIC.forEach(([k, label]) => box.insertAdjacentHTML("beforeend",
-      `<div class="col-6"><label class="form-label small mb-0">${label}</label>
-       <input class="form-control form-control-sm" type="number" min="0" step="1" name="${k}" placeholder="Don't know"></div>`));
+      `<div><label class="form-label" for="f-${k}">${label}</label>
+       <input class="form-control" id="f-${k}" type="number" min="0" step="1" name="${k}" placeholder="Don't know"></div>`));
     CATEGORICAL.forEach(([k, label]) => {
       const opts = meta.options[k].map(o => `<option value="${esc(o)}">${esc(k === "med_change" ? NICE[o] : o)}</option>`).join("");
-      box.insertAdjacentHTML("beforeend", `<div class="col-6"><label class="form-label small mb-0">${label}</label>
-       <select class="form-select form-select-sm" name="${k}"><option value="">Don't know</option>${opts}</select></div>`);
+      box.insertAdjacentHTML("beforeend", `<div><label class="form-label" for="f-${k}">${label}</label>
+       <select class="form-select" id="f-${k}" name="${k}"><option value="">Don't know</option>${opts}</select></div>`);
     });
     const d = document.getElementById("district");
     meta.districts.forEach(x => d.add(new Option(x, x)));
@@ -132,46 +148,103 @@
       const r = await API.post("/api/patient/predict", body);
       lastAssessment = r;
       showResult(r);
+      document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (err) { toast(err.message, "danger"); }
   };
 
   function showResult(r) {
-    document.getElementById("placeholder").classList.add("d-none");
-    document.getElementById("result").classList.remove("d-none");
-    const box = document.getElementById("risk-box");
-    box.className = "risk-box mb-3 risk-" + r.risk_level;
-    document.getElementById("risk-level").textContent = r.risk_level + " risk";
-    document.getElementById("risk-prob").textContent = `Model score: ${(r.probability * 100).toFixed(1)} / 100`;
-    document.getElementById("risk-fields").textContent =
-      `Based on ${r.fields_provided} of ${r.fields_total} details (the rest were filled in automatically).`;
+    document.getElementById("placeholder").hidden = true;
+    document.getElementById("result").hidden = false;
 
-    const reasons = document.getElementById("reasons");
-    reasons.innerHTML = r.reasons.length ? r.reasons.map(x =>
-      `<li><b>${esc(x.label)}</b>: ${esc(x.value)} <span class="badge text-bg-${x.impact > 0 ? "danger" : "success"}">${esc(x.direction)}</span>
-       <span class="text-muted small">(typical: ${esc(x.typical)})</span></li>`).join("")
-      : "<li class='text-muted'>Not enough details to explain. Add more report values for reasons.</li>";
+    // Headline
+    document.getElementById("r-meta").textContent =
+      `Check #${r.id} · ${fmtDay(r.created_at)} · ${r.fields_provided} of ${r.fields_total} values`;
+    const p = r.percentile;
+    document.getElementById("r-title").textContent = p === null || p === undefined
+      ? `${r.risk_level} risk`
+      : `${r.risk_level} risk — higher than ${p} of 100 patients`;
+    document.getElementById("r-pill").innerHTML = `<span class="pill risk-${r.risk_level}">Score ${r.probability.toFixed(2)}</span>`;
 
-    const rec = r.recommendation;
-    document.getElementById("rec-group").textContent = `for “${rec.diag_group}” patients`;
-    const note = document.getElementById("rec-note");
-    note.classList.toggle("d-none", !rec.note);
-    note.textContent = rec.note || "";
-    const cards = [];
-    if (rec.best_in_district) cards.push(["Best in your district", rec.best_in_district]);
-    if (rec.best_in_state && (!rec.best_in_district || rec.best_in_state.id !== rec.best_in_district.id))
-      cards.push(["Best in Telangana", rec.best_in_state]);
-    else if (rec.best_in_state) cards[0][0] = "Best in your district and in Telangana";
-    document.getElementById("rec-cards").innerHTML = cards.map(([title, h]) => `
-      <div class="col-md-6"><div class="border rounded p-2 h-100">
-        <div class="small text-primary fw-bold">${title}</div>
-        <div class="fw-bold">${esc(h.name)}</div>
-        <div class="small text-muted">${esc(h.district)} · ${esc(h.specialties)}</div>
-        <div class="small">Similar patients treated: <b>${h.similar_patients.toLocaleString()}</b></div>
-        <div class="small">Readmitted within 30 days: <b>${pct(h.similar_readmission_rate)}</b></div>
-        <button class="btn btn-sm btn-primary mt-2" onclick="book(${h.id})">Book appointment</button>
-      </div></div>`).join("");
-
+    drawDistribution(r.probability);
+    drawReasons(r.reasons);
+    drawHospitals(r.recommendation);
     document.getElementById("diet").innerHTML = r.diet_tips.map(t => `<li>${esc(t)}</li>`).join("");
+  }
+
+  // Histogram of model scores on the test set, with risk bands and the patient's marker
+  function drawDistribution(prob) {
+    const el = document.getElementById("dist"), axis = document.getElementById("dist-axis");
+    const m = META && META.model, dist = m && m.score_distribution;
+    if (!dist) { el.parentElement.hidden = true; return; }
+    const edges = dist.bin_edges, share = dist.share;
+    let a = share.findIndex(s => s > 0), b = share.length - 1 - [...share].reverse().findIndex(s => s > 0);
+    a = Math.max(0, a); b = Math.max(a, b);
+    const lo = edges[a], hi = edges[b + 1], span = hi - lo;
+    const x = v => Math.min(100, Math.max(0, (v - lo) / span * 100));
+    const max = Math.max(...share.slice(a, b + 1));
+    const t = m.risk_thresholds, rates = m.risk_level_actual_rates;
+    const youBin = edges.findIndex((e, i) => i < edges.length - 1 && prob >= e && prob < edges[i + 1]);
+    const bars = share.slice(a, b + 1).map((s, i) =>
+      `<div class="${a + i === youBin ? "you" : ""}" style="height:${Math.max(1, s / max * 120)}px"></div>`).join("");
+    const lowX = x(t.low_below), highX = x(t.high_from), youX = x(prob);
+    el.innerHTML = `
+      <div class="band" style="left:0;width:${lowX}%;background:var(--band-1)"></div>
+      <div class="band" style="left:${lowX}%;width:${highX - lowX}%;background:var(--band-2)"></div>
+      <div class="band" style="left:${highX}%;right:0;background:var(--band-3)"></div>
+      <span class="band-label" style="left:8px">LOW</span>
+      <span class="band-label" style="left:calc(${lowX}% + 6px)">MED</span>
+      <span class="band-label" style="left:calc(${highX}% + 8px)">HIGH</span>
+      <div class="bars">${bars}</div>
+      <div class="marker" style="left:${youX}%"></div>
+      <span class="marker-label" style="${youX > 80 ? `right:calc(${100 - youX}% + 8px)` : `left:calc(${youX}% + 8px)`}">You · ${prob.toFixed(2)}</span>`;
+    el.setAttribute("aria-label", `Your score ${prob.toFixed(2)} compared with past patients. Risk bands: low below ${t.low_below}, high from ${t.high_from}.`);
+    axis.innerHTML = [lo, lo + span / 3, lo + 2 * span / 3, hi].map(v => `<span>${v.toFixed(2)}</span>`).join("");
+    document.getElementById("dist-cap").textContent = "Model scores of past patients (test set)";
+    document.getElementById("dist-legend").innerHTML =
+      `Readmitted within 30 days: <b>Low ${pct(rates.Low)}</b> · <b>Medium ${pct(rates.Medium)}</b> · <b>High ${pct(rates.High)}</b>. You are in the dark blue bar.`;
+  }
+
+  function drawReasons(reasons) {
+    const box = document.getElementById("reasons");
+    if (!reasons.length) { box.innerHTML = `<p class="empty mb-0">Not enough values to explain. Add more report values to see reasons.</p>`; return; }
+    const max = Math.max(...reasons.map(x => Math.abs(x.impact)));
+    box.innerHTML = reasons.map(x => {
+      const sign = x.impact > 0 ? "+" : "−";
+      return `<div class="impact-row">
+        <div class="top"><span>${esc(x.label)} <span class="muted">· ${esc(x.value)} (typical ${esc(x.typical)})</span></span>
+          <span class="num">${sign}${Math.abs(x.impact).toFixed(3)}</span></div>
+        <div class="track" title="${esc(x.direction)}"><div class="${x.impact > 0 ? "" : "lowers"}" style="width:${Math.abs(x.impact) / max * 100}%"></div></div>
+      </div>`;
+    }).join("");
+  }
+
+  // Every hospital as a dot on one scale; the best ones are highlighted and bookable
+  function drawHospitals(rec) {
+    document.getElementById("rec-title").textContent = `Hospitals for ${rec.diag_group.toLowerCase()} patients`;
+    const note = document.getElementById("rec-note");
+    note.hidden = !rec.note; note.textContent = rec.note || "";
+    const bestIds = new Set([rec.best_in_district && rec.best_in_district.id, rec.best_in_state && rec.best_in_state.id].filter(Boolean));
+    const rows = [...rec.all_hospitals].sort((a, b) =>
+      (a.similar_readmission_rate ?? 9) - (b.similar_readmission_rate ?? 9));
+    const rates = rows.map(h => h.similar_readmission_rate).filter(v => v !== null && v !== undefined);
+    const lo = Math.min(...rates), hi = Math.max(...rates), pad = (hi - lo) * 0.15 || 0.01;
+    const x = v => ((v - (lo - pad)) / ((hi + pad) - (lo - pad))) * 100;
+    const label = h => {
+      const tags = [];
+      if (rec.best_in_state && h.id === rec.best_in_state.id) tags.push("best in state");
+      if (rec.best_in_district && h.id === rec.best_in_district.id) tags.push("best in your district");
+      return `<span class="caption" style="display:block;font-weight:400">${esc(h.district)}${tags.length ? " · " + tags.join(", ") : ""}</span>`;
+    };
+    document.getElementById("rec-dots").innerHTML = rows.map(h => {
+      const r = h.similar_readmission_rate, top = bestIds.has(h.id);
+      return `<div class="dot-row ${top ? "top" : ""}">
+        <span class="name" title="${esc(h.name)} · ${esc(h.district)} · ${h.similar_patients.toLocaleString()} similar patients" style="${top ? "font-weight:600" : ""}">${esc(h.name)}${label(h)}</span>
+        <div class="line">${r === null || r === undefined ? "" : `<span style="left:${x(r)}%"></span>`}</div>
+        <span class="num" style="text-align:right">${r === null || r === undefined ? "–" : (r * 100).toFixed(1)}</span>
+        <button type="button" class="btn btn-sm ${top ? "btn-primary" : "btn-ghost"}" onclick="book(${h.id})">Book</button>
+      </div>`;
+    }).join("") + `<div class="dot-row caption" aria-hidden="true"><span></span>
+        <div style="display:flex;justify-content:space-between" class="mono"><span>${((lo - pad) * 100).toFixed(1)}%</span><span>${((hi + pad) * 100).toFixed(1)}%</span></div><span></span><span></span></div>`;
   }
 
   async function book(hospitalId) {
@@ -181,7 +254,7 @@
         preferred_date: document.getElementById("book-date").value,
         reason: document.getElementById("book-reason").value,
       });
-      toast("Booking requested. The hospital will accept it soon.");
+      toast("Booking requested. The hospital will confirm it.");
       loadBookings();
     } catch (err) { toast(err.message, "danger"); }
   }
@@ -195,10 +268,10 @@
   async function loadBookings() {
     const rows = await API.get("/api/patient/bookings");
     document.getElementById("bookings").innerHTML = rows.length ? rows.map(b => `<tr>
-      <td>${b.id}</td><td>${esc(b.hospital_name)}</td><td>${esc(b.hospital_district)}</td>
-      <td>${esc(b.preferred_date || "–")}</td><td>${riskBadge(b.risk_level)}</td><td>${statusBadge(b.status)}</td>
-      <td>${["Requested", "Booked"].includes(b.status) ? `<button class="btn btn-sm btn-outline-danger" onclick="cancelBooking(${b.id})">Cancel</button>` : ""}</td>
-    </tr>`).join("") : `<tr><td colspan="7" class="text-muted">No appointments yet.</td></tr>`;
+      <td class="num" style="text-align:left">${b.id}</td><td>${esc(b.hospital_name)}</td><td class="muted">${esc(b.hospital_district)}</td>
+      <td class="num" style="text-align:left">${esc(b.preferred_date || "–")}</td><td>${riskBadge(b.risk_level)}</td><td>${statusBadge(b.status)}</td>
+      <td style="text-align:right">${["Requested", "Booked"].includes(b.status) ? `<button class="btn btn-sm btn-danger-ghost" onclick="cancelBooking(${b.id})">Cancel</button>` : ""}</td>
+    </tr>`).join("") : `<tr><td colspan="7" class="empty">No appointments yet. Check your risk above, then book a hospital.</td></tr>`;
   }
   loadBookings();
 </script>

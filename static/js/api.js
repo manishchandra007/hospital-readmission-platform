@@ -46,6 +46,7 @@ const API = {
 function requireRole(role) {
   const u = API.user();
   if (!API.token() || !u || u.role !== role) { window.location.href = "/"; return null; }
+  renderHeader(role);
   document.querySelectorAll("[data-username]").forEach(el => el.textContent = u.full_name || u.username);
   return u;
 }
@@ -58,18 +59,45 @@ function toast(message, type = "success") {
   const box = document.getElementById("toast-box") || (() => {
     const d = document.createElement("div");
     d.id = "toast-box";
-    d.className = "toast-container position-fixed bottom-0 end-0 p-3";
+    d.className = "dd-toasts";
+    d.setAttribute("role", "status");
+    d.setAttribute("aria-live", "polite");
     document.body.appendChild(d);
     return d;
   })();
   const el = document.createElement("div");
-  el.className = `toast align-items-center text-bg-${type} border-0 show mb-2`;
-  el.innerHTML = `<div class="d-flex"><div class="toast-body"></div>
-    <button type="button" class="btn-close btn-close-white me-2 m-auto"></button></div>`;
-  el.querySelector(".toast-body").textContent = message;
+  el.className = `dd-toast ${type}`;
+  el.innerHTML = `<span></span><button type="button" aria-label="Dismiss">&times;</button>`;
+  el.querySelector("span").textContent = message;
   el.querySelector("button").onclick = () => el.remove();
   box.appendChild(el);
-  setTimeout(() => el.remove(), 4000);
+  setTimeout(() => el.remove(), 4500);
+}
+
+// ---- Shared top bar ----------------------------------------------------
+const BRAND_SVG = `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="12" width="4" height="9" fill="#2747C9"/><rect x="9" y="6" width="4" height="15" fill="#2747C9"/><rect x="17" y="1" width="4" height="20" fill="#111827"/></svg>`;
+const TABS = {
+  patient: [["/patient.html", "Risk check"], ["/records.html", "My records"]],
+  hospital: [["/hospital.html", "Bookings"]],
+  government: [["/government.html", "State dashboard"]],
+};
+// Fills <header id="dd-header"> with the brand, the role's tabs and the signed-in user.
+function renderHeader(role) {
+  const el = document.getElementById("dd-header");
+  if (!el) return;
+  const u = API.user() || {};
+  const here = window.location.pathname;
+  const tabs = (TABS[role] || []).map(([href, label]) =>
+    `<a class="dd-tab ${here === href ? "active" : ""}" href="${href}" ${here === href ? 'aria-current="page"' : ""}>${label}</a>`).join("");
+  const roleName = { patient: "Patient", hospital: "Hospital", government: "Health Department" }[role] || "";
+  el.className = "dd-header";
+  el.innerHTML = `<div class="inner">
+      <div class="dd-left"><a class="dd-brand" href="${homeFor(role)}">${BRAND_SVG}<span>ReadmitIQ</span></a>
+        <nav class="dd-tabs" aria-label="Main">${tabs}</nav></div>
+      <div class="dd-user"><span><span data-username></span>${(u.full_name || "").includes(roleName) || role === "hospital" ? "" : " · " + roleName}</span>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="API.logout()">Sign out</button></div>
+    </div>`;
+  el.querySelectorAll("[data-username]").forEach(n => n.textContent = u.full_name || u.username || "");
 }
 
 // Escape text before putting it into HTML (prevents script injection)
@@ -80,10 +108,11 @@ function esc(v) {
 function pct(x) { return x === null || x === undefined ? "–" : (x * 100).toFixed(1) + "%"; }
 function fmtDate(s) { return s ? new Date(s + (s.endsWith("Z") ? "" : "Z")).toLocaleString() : "–"; }
 
-const RISK_CLASS = { Low: "success", Medium: "warning", High: "danger" };
-const STATUS_CLASS = { Requested: "secondary", Booked: "primary", Completed: "success", Rejected: "danger", Cancelled: "dark" };
-function riskBadge(level) { return level ? `<span class="badge text-bg-${RISK_CLASS[level]}">${esc(level)}</span>` : "–"; }
-function statusBadge(s) { return `<span class="badge text-bg-${STATUS_CLASS[s] || "secondary"}">${esc(s)}</span>`; }
+const RISK_LEVELS = ["Low", "Medium", "High"];
+const STATUSES = ["Requested", "Booked", "Completed", "Rejected", "Cancelled"];
+function riskBadge(level) { return RISK_LEVELS.includes(level) ? `<span class="pill risk-${level}">${esc(level)}</span>` : "–"; }
+function statusBadge(s) { return `<span class="pill ${STATUSES.includes(s) ? "st-" + s : ""}">${esc(s)}</span>`; }
+function fmtDay(s) { return s ? new Date(s + (s.endsWith("Z") ? "" : "Z")).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "–"; }
 
 async function loadDisclaimer() {
   try {

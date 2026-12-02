@@ -57,7 +57,10 @@ def meta(db: Session = Depends(get_db)):
         "hospitals": [hospital_dict(h) for h in db.query(Hospital).order_by(Hospital.name)],
         "disclaimer": DISCLAIMER,
         "model": {"name": report["best_model"], "test_roc_auc": report["test_metrics"]["roc_auc"],
-                  "trained_at": report["trained_at"]},
+                  "trained_at": report["trained_at"],
+                  "risk_thresholds": report["risk_thresholds"],
+                  "risk_level_actual_rates": report["risk_level_actual_rates"],
+                  "score_distribution": report.get("score_distribution")},
     }
 
 

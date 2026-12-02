@@ -1,5 +1,6 @@
 """Loads the saved model once and makes predictions with explanations."""
 import json
+from bisect import bisect_left
 from functools import lru_cache
 from pathlib import Path
 
@@ -93,12 +94,21 @@ def explain(inputs: dict, base_prob: float) -> list:
     return raising
 
 
+def percentile(probability: float):
+    """Share of test-set patients (0-100) whose score is LOWER than this one."""
+    dist = load_report().get("score_distribution")
+    if not dist:
+        return None
+    return bisect_left(dist["percentiles"], probability)  # 101 cut points -> 0..100
+
+
 def predict(inputs: dict) -> dict:
     prob = float(load_model().predict_proba(to_frame(inputs))[:, 1][0])
     provided = sum(1 for c in ALL_FEATURES if inputs.get(c) not in (None, ""))
     return {
         "probability": round(prob, 4),
         "risk_level": risk_level(prob),
+        "percentile": percentile(prob),
         "reasons": explain(inputs, prob),
         "fields_provided": provided,
         "fields_total": len(ALL_FEATURES),

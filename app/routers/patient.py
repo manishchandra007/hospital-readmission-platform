@@ -36,7 +36,8 @@ def predict(body: AssessmentIn, user: User = Depends(patient_only), db: Session 
     db.add(a)
     db.commit()
     db.refresh(a)
-    return {**assessment_dict(a), "fields_provided": result["fields_provided"],
+    return {**assessment_dict(a), "percentile": result["percentile"],
+            "fields_provided": result["fields_provided"],
             "fields_total": result["fields_total"],
             "recommendation": recommend_hospitals(db, diag, district)}
 

@@ -3,86 +3,98 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Readmission Risk & Care Platform</title>
+  <title>ReadmitIQ · Hospital Readmission Risk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="/css/style.css" rel="stylesheet">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-<nav class="navbar navbar-dark bg-primary">
-  <div class="container"><span class="navbar-brand">🏥 Readmission Risk &amp; Care — Telangana</span></div>
-</nav>
-
-<div class="container py-4">
-  <div class="hero p-4 p-md-5 mb-4">
-    <h1 class="fw-bold">Predict hospital readmission risk</h1>
-    <p class="lead mb-0">Patients check their 30-day readmission risk and book the hospital with the best
-      results for similar patients. Hospitals manage appointments. The government monitors the whole state.</p>
+<header class="dd-header">
+  <div class="inner">
+    <a class="dd-brand" href="/">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="12" width="4" height="9" fill="#2747C9"/><rect x="9" y="6" width="4" height="15" fill="#2747C9"/><rect x="17" y="1" width="4" height="20" fill="#111827"/></svg>
+      <span>ReadmitIQ</span>
+    </a>
+    <nav class="dd-tabs" aria-label="Links">
+      <a class="dd-tab" href="#how">How it works</a>
+      <a class="dd-tab" href="/docs" target="_blank" rel="noopener">API docs</a>
+    </nav>
   </div>
+</header>
 
-  <div class="row g-4">
-    <div class="col-lg-5">
-      <div class="card p-4">
-        <ul class="nav nav-pills mb-3">
-          <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#login-tab">Login</button></li>
-          <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#register-tab">Patient sign up</button></li>
-        </ul>
-        <div class="tab-content">
-          <div class="tab-pane fade show active" id="login-tab">
-            <form id="login-form">
-              <div class="mb-3"><label class="form-label">Username</label>
-                <input class="form-control" name="username" required autocomplete="username"></div>
-              <div class="mb-3"><label class="form-label">Password</label>
-                <input class="form-control" name="password" type="password" required autocomplete="current-password"></div>
-              <button class="btn btn-primary w-100">Login</button>
-              <p class="form-text mt-2">Patients, hospitals and the government all log in here. You go to your own dashboard automatically.</p>
-            </form>
-          </div>
-          <div class="tab-pane fade" id="register-tab">
-            <form id="register-form">
-              <div class="mb-2"><label class="form-label">Full name</label><input class="form-control" name="full_name" required></div>
-              <div class="row g-2 mb-2">
-                <div class="col"><label class="form-label">Username</label><input class="form-control" name="username" required minlength="3"></div>
-                <div class="col"><label class="form-label">Password</label><input class="form-control" name="password" type="password" required minlength="6"></div>
-              </div>
-              <div class="row g-2 mb-2">
-                <div class="col"><label class="form-label">Age</label><input class="form-control" name="age" type="number" min="0" max="120"></div>
-                <div class="col"><label class="form-label">Gender</label>
-                  <select class="form-select" name="gender"><option value="">–</option><option>Male</option><option>Female</option></select></div>
-              </div>
-              <div class="mb-3"><label class="form-label">District (Telangana)</label>
-                <select class="form-select" name="district" id="reg-district"><option value="">–</option></select>
-                <div class="form-text">We only store your district, never your full address.</div></div>
-              <button class="btn btn-success w-100">Create account</button>
-            </form>
-          </div>
+<main class="signin">
+  <section class="pitch">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <span class="eyebrow accent">30-day readmission risk · Telangana</span>
+      <h1 class="hero-title">Know who is likely to come back, before they leave.</h1>
+      <p class="lead-text">A Random Forest model scores each discharge report, explains its top three reasons and points
+        patients to the hospital with the best results for people like them. Hospitals manage the bookings;
+        the Health Department watches the whole state.</p>
+    </div>
+    <div class="stats bare" style="--cols:4">
+      <div class="stat"><span class="v">99,340</span><span class="l">encounters trained on</span></div>
+      <div class="stat"><span class="v">11.4%</span><span class="l">readmitted in 30 days</span></div>
+      <div class="stat"><span class="v" id="s-auc">0.649</span><span class="l">ROC-AUC on test set</span></div>
+      <div class="stat"><span class="v" id="s-ratio">2.7×</span><span class="l">high vs low group rate</span></div>
+    </div>
+    <div id="how" style="display:flex;flex-direction:column;gap:12px">
+      <h2 class="panel-title">How it works</h2>
+      <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:14.5px;line-height:1.5">
+        <li><b style="color:var(--ink)">Patient</b> enters whatever report values they have. Every field is optional.</li>
+        <li>The model returns <b style="color:var(--ink)">Low, Medium or High</b> risk, where the score sits among past patients, and the top 3 reasons.</li>
+        <li>The app ranks hospitals by how few <b style="color:var(--ink)">similar patients</b> were readmitted, and the patient books one.</li>
+        <li>The <b style="color:var(--ink)">hospital</b> accepts, reads the history and records the visit.</li>
+        <li>The <b style="color:var(--ink)">Health Department</b> monitors trends across all 33 districts.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="card-col">
+    <div class="panel" style="padding:28px;gap:20px">
+      <div class="seg" role="tablist" aria-label="Sign in or sign up">
+        <button type="button" class="active" id="tab-login" role="tab" aria-selected="true" aria-controls="login-form">Sign in</button>
+        <button type="button" id="tab-register" role="tab" aria-selected="false" aria-controls="register-form">New patient</button>
+      </div>
+
+      <form id="login-form" style="display:flex;flex-direction:column;gap:14px">
+        <div><label class="form-label" for="l-user">Username</label>
+          <input class="form-control" id="l-user" name="username" required autocomplete="username"></div>
+        <div><label class="form-label" for="l-pass">Password</label>
+          <input class="form-control" id="l-pass" name="password" type="password" required autocomplete="current-password"></div>
+        <button class="btn btn-primary w-100" style="height:44px">Sign in</button>
+        <p class="caption mb-0">Patients, hospital staff and the Health Department all sign in here and go to their own dashboard.</p>
+      </form>
+
+      <form id="register-form" hidden style="display:flex;flex-direction:column;gap:12px">
+        <div><label class="form-label" for="r-name">Full name</label><input class="form-control" id="r-name" name="full_name" required></div>
+        <div class="field-grid">
+          <div><label class="form-label" for="r-user">Username</label><input class="form-control" id="r-user" name="username" required minlength="3" autocomplete="username"></div>
+          <div><label class="form-label" for="r-pass">Password</label><input class="form-control" id="r-pass" name="password" type="password" required minlength="6" autocomplete="new-password"></div>
+          <div><label class="form-label" for="r-age">Age</label><input class="form-control" id="r-age" name="age" type="number" min="0" max="120"></div>
+          <div><label class="form-label" for="r-gender">Gender</label>
+            <select class="form-select" id="r-gender" name="gender"><option value="">–</option><option>Male</option><option>Female</option></select></div>
+        </div>
+        <div><label class="form-label" for="reg-district">District</label>
+          <select class="form-select" name="district" id="reg-district"><option value="">–</option></select>
+          <div class="form-text">We store only your district, never your address.</div></div>
+        <button class="btn btn-primary w-100" style="height:44px">Create account</button>
+      </form>
+
+      <div style="border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:8px">
+        <span class="caption">Demo accounts · click to fill in</span>
+        <div class="demo-grid">
+          <span class="muted">patient</span><button type="button" data-demo="ravi:Patient@123">ravi · Patient@123</button>
+          <span class="muted">hospital</span><button type="button" data-demo="sunrise:Hospital@123">sunrise · Hospital@123</button>
+          <span class="muted">gov</span><button type="button" data-demo="admin:Admin@123">admin · Admin@123</button>
         </div>
       </div>
     </div>
-    <div class="col-lg-7">
-      <div class="card p-4 h-100">
-        <h5>Demo logins</h5>
-        <table class="table table-sm">
-          <thead><tr><th>Role</th><th>Username</th><th>Password</th></tr></thead>
-          <tbody>
-            <tr><td>Government</td><td><code>admin</code></td><td><code>Admin@123</code></td></tr>
-            <tr><td>Hospital</td><td><code>sunrise</code>, <code>meadowview</code>, <code>greenvalley</code>, <code>riverside</code>, <code>silveroak</code>, <code>bluelotus</code>, <code>harmony</code></td><td><code>Hospital@123</code></td></tr>
-            <tr><td>Patient</td><td><code>ravi</code>, <code>lakshmi</code>, <code>arjun</code></td><td><code>Patient@123</code></td></tr>
-          </tbody>
-        </table>
-        <h6 class="mt-2">How it works</h6>
-        <ol class="small mb-3">
-          <li>A patient enters whatever report values they have (every field is optional).</li>
-          <li>The ML model predicts Low, Medium or High risk and shows the top 3 reasons.</li>
-          <li>The app suggests the hospital in their district, and the best in the state, that had the fewest readmissions for similar patients.</li>
-          <li>The patient books; the hospital accepts, sees the history and records the diagnosis.</li>
-          <li>The government dashboard shows trends across Telangana.</li>
-        </ol>
-        <a href="/docs" class="btn btn-outline-secondary btn-sm" target="_blank">Open API docs (Swagger)</a>
-        <p class="disclaimer mt-3 mb-0" data-disclaimer></p>
-      </div>
-    </div>
-  </div>
-</div>
+  </section>
+</main>
+
+<footer class="dd-footer"><span data-disclaimer>Decision support only, not a medical diagnosis.</span></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/api.js"></script>
@@ -94,6 +106,29 @@
     if (!meta) return;
     const sel = document.getElementById("reg-district");
     meta.districts.forEach(d => sel.add(new Option(d, d)));
+    const m = meta.model || {};
+    if (m.test_roc_auc) document.getElementById("s-auc").textContent = Number(m.test_roc_auc).toFixed(3);
+    const r = m.risk_level_actual_rates;
+    if (r && r.Low) document.getElementById("s-ratio").textContent = (r.High / r.Low).toFixed(1) + "×";
+  });
+
+  // Sign in / New patient switch
+  const tabs = { login: document.getElementById("tab-login"), register: document.getElementById("tab-register") };
+  function showTab(which) {
+    Object.entries(tabs).forEach(([k, b]) => { b.classList.toggle("active", k === which); b.setAttribute("aria-selected", k === which); });
+    document.getElementById("login-form").hidden = which !== "login";
+    document.getElementById("register-form").hidden = which !== "register";
+  }
+  tabs.login.onclick = () => showTab("login");
+  tabs.register.onclick = () => showTab("register");
+
+  // Demo accounts fill the sign-in form
+  document.querySelectorAll("[data-demo]").forEach(b => b.onclick = () => {
+    const [user, pass] = b.dataset.demo.split(":");
+    showTab("login");
+    document.getElementById("l-user").value = user;
+    document.getElementById("l-pass").value = pass;
+    document.getElementById("l-pass").focus();
   });
 
   document.getElementById("login-form").onsubmit = async (e) => {

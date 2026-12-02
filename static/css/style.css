@@ -227,3 +227,19 @@ a:hover { color: var(--accent-ink); }
 @media (max-width: 700px) { .hero-title { font-size: 34px; } .signin { padding: 36px 20px; gap: 40px; } .dd-main, .dd-header .inner, .dd-footer { padding-left: 20px; padding-right: 20px; } }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- Plain-language risk result (patient page) ---------- */
+/* Same Low / Medium / High colours as the risk pills above */
+.text-Low { color: var(--low-fg); }
+.text-Medium { color: var(--med-fg); }
+.text-High { color: var(--high-fg); }
+.risk-word { font-size: 34px; }
+.risk-meter { position: relative; display: flex; height: 14px; margin-top: 6px; }
+.risk-meter .seg { flex: 1; }
+.risk-meter .seg-Low { background: var(--low-fg); border-radius: 7px 0 0 7px; }
+.risk-meter .seg-Medium { background: #C98A12; }
+.risk-meter .seg-High { background: var(--high-fg); border-radius: 0 7px 7px 0; }
+.risk-meter .pin { position: absolute; top: -5px; width: 6px; height: 24px; margin-left: -3px; background: var(--ink); border: 2px solid var(--surface); border-radius: 3px; }
+.risk-meter-labels { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.doctor-details { border-top: 1px solid var(--line); padding-top: 12px; }
+.doctor-details summary { cursor: pointer; font-size: 13.5px; color: var(--accent); font-weight: 500; }

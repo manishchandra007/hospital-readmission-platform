@@ -48,25 +48,44 @@
       </section>
 
       <div id="result" hidden style="display:flex;flex-direction:column;gap:20px">
-        <div style="display:flex;flex-direction:column;gap:6px">
+        <!-- 1. Plain-language headline + colour meter (for patients) -->
+        <section class="panel">
           <span class="eyebrow" id="r-meta"></span>
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            <h2 class="dd-h1" style="font-size:26px" id="r-title"></h2><span id="r-pill"></span>
+          <div class="caption" style="font-size:14px">Your chance of coming back to hospital within 30 days</div>
+          <h2 class="dd-h1 risk-word" id="r-title"></h2>
+          <p class="mb-0" style="font-size:16px" id="r-sentence"></p>
+          <div>
+            <div class="risk-meter" aria-hidden="true">
+              <div class="seg seg-Low"></div><div class="seg seg-Medium"></div><div class="seg seg-High"></div>
+              <div class="pin" id="r-pin"></div>
+            </div>
+            <div class="risk-meter-labels" id="r-labels"></div>
           </div>
-        </div>
-
-        <section class="panel">
-          <div class="panel-head"><h3 class="panel-title">Where your score sits</h3><span class="caption" id="dist-cap"></span></div>
-          <div class="dist" id="dist" role="img"></div>
-          <div class="dist-axis" id="dist-axis"></div>
-          <p class="caption mb-0" id="dist-legend"></p>
         </section>
 
+        <!-- 2. Reasons as everyday sentences -->
         <section class="panel">
-          <h3 class="panel-title">What moves your score</h3>
-          <div class="impacts" id="reasons"></div>
-          <p class="caption mb-0">Each number is how much your score changes if that one value were typical.</p>
+          <h3 class="panel-title" id="why-title">Why is your risk high?</h3>
+          <div id="plain-reasons" style="display:flex;flex-direction:column;gap:10px"></div>
+
+          <!-- 3. The technical view (chart and scores) stays, but folded away -->
+          <details class="doctor-details">
+            <summary>Show details for doctors (chart and scores)</summary>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">
+              <div class="panel-head"><h3 class="panel-title">Where your score sits <span id="r-pill"></span></h3><span class="caption" id="dist-cap"></span></div>
+              <div id="dist-box">
+                <div class="dist" id="dist" role="img"></div>
+                <div class="dist-axis" id="dist-axis"></div>
+                <p class="caption mb-0" id="dist-legend"></p>
+              </div>
+              <h3 class="panel-title">What moves your score</h3>
+              <div class="impacts" id="reasons"></div>
+              <p class="caption mb-0">The score is a ranking number from the model, not a percentage chance.
+                Each number is how much your score changes if that one value were typical.</p>
+            </div>
+          </details>
         </section>
+        <p class="caption mb-0">This is an estimate, not a diagnosis. Please talk to your doctor.</p>
 
         <section class="panel">
           <div class="panel-head"><h3 class="panel-title" id="rec-title">Hospitals</h3><span class="caption">% of similar patients readmitted · lower is better</span></div>
@@ -107,12 +126,17 @@
   let lastAssessment = null, META = null;
 
   // [field, label, largest allowed value] - the same limits the API checks in app/schemas.py
+  // The 4th item is a short hint shown under the box, so a count is not mistaken for a year.
   const NUMERIC = [
-    ["age", "Age (years)", 120], ["time_in_hospital", "Days in hospital (last stay)", 60],
-    ["num_lab_procedures", "Lab tests", 200], ["num_procedures", "Procedures", 20],
-    ["num_medications", "Medicines", 100], ["number_diagnoses", "Diagnoses", 20],
-    ["number_inpatient", "Hospital admissions (past year)", 30], ["number_emergency", "Emergency visits (past year)", 50],
-    ["number_outpatient", "Outpatient visits (past year)", 50],
+    ["age", "Age (years)", 120, "Your age, e.g. 55"],
+    ["time_in_hospital", "Days in hospital (last stay)", 60, "Number of days, 0–60"],
+    ["num_lab_procedures", "Lab tests", 200, "How many lab tests, 0–200"],
+    ["num_procedures", "Procedures", 20, "How many procedures, 0–20"],
+    ["num_medications", "Medicines", 100, "How many different medicines, 0–100"],
+    ["number_diagnoses", "Diagnoses", 20, "How many health problems listed, 0–20"],
+    ["number_inpatient", "Hospital admissions (past year)", 30, "Number of times admitted, 0–30 (not a year)"],
+    ["number_emergency", "Emergency visits (past year)", 50, "Number of times, 0–50 (not a year)"],
+    ["number_outpatient", "Outpatient visits (past year)", 50, "Number of times, 0–50 (not a year)"],
   ];
   // friendly names for error messages from the server
   window.FIELD_LABELS = Object.fromEntries(NUMERIC.map(([k, l]) => [k, l]));
@@ -126,10 +150,11 @@
   loadDisclaimer().then(meta => {
     META = meta;
     const box = document.getElementById("fields");
-    NUMERIC.forEach(([k, label, max]) => box.insertAdjacentHTML("beforeend",
+    NUMERIC.forEach(([k, label, max, hint]) => box.insertAdjacentHTML("beforeend",
       `<div><label class="form-label" for="f-${k}">${label}</label>
        <input class="form-control" id="f-${k}" type="number" min="0" max="${max}" step="1" name="${k}" placeholder="Don't know (0–${max})"
-              title="Enter a whole number from 0 to ${max}, or leave blank"></div>`));
+              title="Enter a whole number from 0 to ${max}, or leave blank" aria-describedby="h-${k}">
+       <div class="form-text" id="h-${k}">${hint}</div></div>`));
     CATEGORICAL.forEach(([k, label]) => {
       const opts = meta.options[k].map(o => `<option value="${esc(o)}">${esc(k === "med_change" ? NICE[o] : o)}</option>`).join("");
       box.insertAdjacentHTML("beforeend", `<div><label class="form-label" for="f-${k}">${label}</label>
@@ -163,14 +188,12 @@
     // Headline
     document.getElementById("r-meta").textContent =
       `Check #${r.id} · ${fmtDay(r.created_at)} · ${r.fields_provided} of ${r.fields_total} values`;
-    const p = r.percentile;
-    document.getElementById("r-title").textContent = p === null || p === undefined
-      ? `${r.risk_level} risk`
-      : `${r.risk_level} risk — higher than ${p} of 100 patients`;
+    drawPlainResult(r);
     document.getElementById("r-pill").innerHTML = `<span class="pill risk-${r.risk_level}">Score ${r.probability.toFixed(2)}</span>`;
 
     drawDistribution(r.probability);
     drawReasons(r.reasons);
+    drawPlainReasons(r.risk_level, r.reasons);
     drawHospitals(r.recommendation);
     document.getElementById("diet").innerHTML = r.diet_tips.map(t => `<li>${esc(t)}</li>`).join("");
   }
@@ -179,7 +202,7 @@
   function drawDistribution(prob) {
     const el = document.getElementById("dist"), axis = document.getElementById("dist-axis");
     const m = META && META.model, dist = m && m.score_distribution;
-    if (!dist) { el.parentElement.hidden = true; return; }
+    if (!dist) { document.getElementById("dist-box").hidden = true; return; }
     const edges = dist.bin_edges, share = dist.share;
     let a = share.findIndex(s => s > 0), b = share.length - 1 - [...share].reverse().findIndex(s => s > 0);
     a = Math.max(0, a); b = Math.max(a, b);
@@ -219,6 +242,74 @@
           <span class="num">${sign}${Math.abs(x.impact).toFixed(3)}</span></div>
         <div class="track" title="${esc(x.direction)}"><div class="${x.impact > 0 ? "" : "lowers"}" style="width:${Math.abs(x.impact) / max * 100}%"></div></div>
       </div>`;
+    }).join("");
+  }
+
+  // ---------- Plain-language result for patients ----------
+  // "About 18 out of 100 people like you came back": the real share of past
+  // test-set patients in the same risk group who were readmitted within 30 days.
+  function drawPlainResult(r) {
+    const lvl = r.risk_level, m = META && META.model;
+    const rates = (m && m.risk_level_actual_rates) || {};
+    const title = document.getElementById("r-title");
+    title.textContent = `${lvl.toUpperCase()} risk`;
+    title.className = `dd-h1 risk-word text-${lvl}`;
+    document.getElementById("r-sentence").innerHTML = rates[lvl] === undefined ? "" :
+      `About <b>${Math.round(rates[lvl] * 100)} out of 100</b> people like you came back within a month.`;
+    document.getElementById("r-pin").style.left = meterPosition(r.probability) + "%";
+    document.getElementById("r-labels").innerHTML = ["Low", "Medium", "High"].map(x =>
+      `<span class="${x === lvl ? "text-" + x : ""}" style="${x === lvl ? "font-weight:700" : ""}">${x}${x === lvl ? " (you)" : ""}</span>`).join("");
+  }
+
+  // Each colour is one third of the bar. The pin is placed inside the patient's
+  // colour using the model's Low/High cut-offs, so it always lands in the right colour.
+  function meterPosition(prob) {
+    const t = (META && META.model && META.model.risk_thresholds) || { low_below: 0.43, high_from: 0.51 };
+    const parts = [[0.15, t.low_below], [t.low_below, t.high_from], [t.high_from, 0.85]];
+    const i = prob < t.low_below ? 0 : prob < t.high_from ? 1 : 2;
+    const [lo, hi] = parts[i];
+    const f = Math.min(0.92, Math.max(0.08, (prob - lo) / (hi - lo)));
+    return (i + f) / 3 * 100;
+  }
+
+  function times(n) { n = Number(n); return n === 1 ? "1 time" : `${n} times`; }
+
+  // One easy sentence per reason: what YOU have vs what MOST patients have
+  function plainSentence(x) {
+    const v = x.value, t = x.typical;
+    const S = {
+      age: `You are ${v} years old. Most patients are about ${t}.`,
+      time_in_hospital: `Your last hospital stay was ${v} days. Most people stay about ${t} days.`,
+      num_lab_procedures: `You had ${v} lab tests. Most people have about ${t}.`,
+      num_procedures: `You had ${v} procedures. Most people have about ${t}.`,
+      num_medications: `You take ${v} different medicines. Most people take about ${t}.`,
+      number_diagnoses: `You have ${v} health problems listed. Most people have about ${t}.`,
+      number_inpatient: `You stayed in hospital ${times(v)} last year. Most people stayed ${times(t)}.`,
+      number_emergency: `You went to emergency ${times(v)} last year. Most people went ${times(t)}.`,
+      number_outpatient: `You had ${times(v)} outpatient (OP) visits last year. Most people had ${times(t)}.`,
+      gender: `You are ${String(v).toLowerCase()}.`,
+      admission_type: v === "Emergency" ? "Your hospital visit was an emergency."
+        : v === "Elective" ? "Your hospital visit was planned (not an emergency)." : `Your hospital visit was ${String(v).toLowerCase()}.`,
+      diag_group: `Your main health problem is ${String(v).toLowerCase()}.`,
+      a1c_result: v === "Not tested" ? "Your HbA1c (3-month sugar) test was not done." : `Your HbA1c (3-month sugar) test: ${v}.`,
+      max_glu_serum: v === "Not tested" ? "Your blood sugar (glucose) test was not done." : `Your blood sugar (glucose) test: ${v}.`,
+      insulin: v === "No" ? "You are not on insulin." : `Your insulin dose: ${String(v).toLowerCase()}.`,
+      diabetes_med: v === "Yes" ? "You are on diabetes medicine." : "You are not on diabetes medicine.",
+      med_change: v === "Ch" ? "Your diabetes medicine was changed in hospital." : "Your diabetes medicine was not changed in hospital.",
+    };
+    return S[x.feature] || `${x.label}: ${v} (most people: ${t}).`;
+  }
+
+  // "Big reason" when the value moves the score by 0.03 or more, otherwise "Small reason"
+  function drawPlainReasons(level, reasons) {
+    document.getElementById("why-title").textContent = `Why is your risk ${level.toLowerCase()}?`;
+    const box = document.getElementById("plain-reasons");
+    if (!reasons.length) { box.innerHTML = `<p class="empty mb-0">Not enough values to explain. Add more report values to see reasons.</p>`; return; }
+    box.innerHTML = reasons.map(x => {
+      const big = Math.abs(x.impact) >= 0.03, up = x.impact > 0;
+      const tag = `${big ? "Big" : "Small"} reason${up ? "" : " (lowers your risk)"}:`;
+      const cls = !up ? "text-Low" : big ? "text-High" : "muted";
+      return `<div style="font-size:15px"><span class="${cls}" style="font-weight:600">${tag}</span> ${esc(plainSentence(x))}</div>`;
     }).join("");
   }
 

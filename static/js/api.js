@@ -21,7 +21,7 @@ const API = {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       let msg = data.detail || res.statusText;
-      if (Array.isArray(msg)) msg = msg.map(e => `${e.loc.slice(-1)[0]}: ${e.msg}`).join("; ");
+      if (Array.isArray(msg)) msg = msg.map(friendlyError).join(" ");
       throw new Error(msg);
     }
     return data;
@@ -41,6 +41,19 @@ const API = {
     a.click();
   },
 };
+
+// Turn a FastAPI/Pydantic validation error into a sentence a person can act on,
+// e.g. "Hospital admissions (past year) must be 30 or less."
+function friendlyError(e) {
+  const key = e.loc.slice(-1)[0];
+  const name = (window.FIELD_LABELS && window.FIELD_LABELS[key]) || String(key).replace(/_/g, " ");
+  const n = e.ctx && (e.ctx.le ?? e.ctx.ge ?? e.ctx.min_length ?? e.ctx.max_length);
+  if (e.type === "less_than_equal") return `${name} must be ${n} or less.`;
+  if (e.type === "greater_than_equal") return `${name} must be ${n} or more.`;
+  if (e.type === "string_too_short") return `${name} must be at least ${n} characters.`;
+  if (e.type === "string_too_long") return `${name} must be at most ${n} characters.`;
+  return `${name}: ${e.msg}.`;
+}
 
 // Redirect to the login page if the user is not logged in with the right role
 function requireRole(role) {

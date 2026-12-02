@@ -106,13 +106,16 @@
   requireRole("patient");
   let lastAssessment = null, META = null;
 
+  // [field, label, largest allowed value] - the same limits the API checks in app/schemas.py
   const NUMERIC = [
-    ["age", "Age (years)"], ["time_in_hospital", "Days in hospital (last stay)"],
-    ["num_lab_procedures", "Lab tests"], ["num_procedures", "Procedures"],
-    ["num_medications", "Medicines"], ["number_diagnoses", "Diagnoses"],
-    ["number_inpatient", "Hospital admissions (past year)"], ["number_emergency", "Emergency visits (past year)"],
-    ["number_outpatient", "Outpatient visits (past year)"],
+    ["age", "Age (years)", 120], ["time_in_hospital", "Days in hospital (last stay)", 60],
+    ["num_lab_procedures", "Lab tests", 200], ["num_procedures", "Procedures", 20],
+    ["num_medications", "Medicines", 100], ["number_diagnoses", "Diagnoses", 20],
+    ["number_inpatient", "Hospital admissions (past year)", 30], ["number_emergency", "Emergency visits (past year)", 50],
+    ["number_outpatient", "Outpatient visits (past year)", 50],
   ];
+  // friendly names for error messages from the server
+  window.FIELD_LABELS = Object.fromEntries(NUMERIC.map(([k, l]) => [k, l]));
   const CATEGORICAL = [
     ["gender", "Gender"], ["diag_group", "Main health problem"], ["admission_type", "Admission type"],
     ["a1c_result", "HbA1c test"], ["max_glu_serum", "Glucose serum test"], ["insulin", "Insulin"],
@@ -123,9 +126,10 @@
   loadDisclaimer().then(meta => {
     META = meta;
     const box = document.getElementById("fields");
-    NUMERIC.forEach(([k, label]) => box.insertAdjacentHTML("beforeend",
+    NUMERIC.forEach(([k, label, max]) => box.insertAdjacentHTML("beforeend",
       `<div><label class="form-label" for="f-${k}">${label}</label>
-       <input class="form-control" id="f-${k}" type="number" min="0" step="1" name="${k}" placeholder="Don't know"></div>`));
+       <input class="form-control" id="f-${k}" type="number" min="0" max="${max}" step="1" name="${k}" placeholder="Don't know (0–${max})"
+              title="Enter a whole number from 0 to ${max}, or leave blank"></div>`));
     CATEGORICAL.forEach(([k, label]) => {
       const opts = meta.options[k].map(o => `<option value="${esc(o)}">${esc(k === "med_change" ? NICE[o] : o)}</option>`).join("");
       box.insertAdjacentHTML("beforeend", `<div><label class="form-label" for="f-${k}">${label}</label>

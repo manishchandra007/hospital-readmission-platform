@@ -30,6 +30,10 @@
       <form id="risk-form" style="display:flex;flex-direction:column;gap:16px">
         <div><label class="form-label" for="district">District</label>
           <select class="form-select" name="district" id="district"><option value="">Use my profile district</option></select></div>
+        <div class="notice" id="from-profile" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <span>Age and gender come from your profile: <b id="p-age">…</b> · <b id="p-gender">…</b></span>
+          <a href="/records.html">View profile</a>
+        </div>
         <div class="field-grid" id="fields"></div>
         <button class="btn btn-primary w-100" style="height:44px">Check my risk</button>
       </form>
@@ -128,7 +132,6 @@
   // [field, label, largest allowed value] - the same limits the API checks in app/schemas.py
   // The 4th item is a short hint shown under the box, so a count is not mistaken for a year.
   const NUMERIC = [
-    ["age", "Age (years)", 120, "Your age, e.g. 55"],
     ["time_in_hospital", "Days in hospital (last stay)", 60, "Number of days, 0–60"],
     ["num_lab_procedures", "Lab tests", 200, "How many lab tests, 0–200"],
     ["num_procedures", "Procedures", 20, "How many procedures, 0–20"],
@@ -140,12 +143,23 @@
   ];
   // friendly names for error messages from the server
   window.FIELD_LABELS = Object.fromEntries(NUMERIC.map(([k, l]) => [k, l]));
+  // Age and gender are not asked here: the server takes them from the patient's profile.
+  window.FIELD_LABELS.age = "Age (from your profile)";
   const CATEGORICAL = [
-    ["gender", "Gender"], ["diag_group", "Main health problem"], ["admission_type", "Admission type"],
+    ["diag_group", "Main health problem"], ["admission_type", "Admission type"],
     ["a1c_result", "HbA1c test"], ["max_glu_serum", "Glucose serum test"], ["insulin", "Insulin"],
     ["diabetes_med", "On diabetes medicine?"], ["med_change", "Medicine changed in hospital?"],
   ];
   const NICE = { Ch: "Yes, changed", No: "No" };
+
+  // Show the profile values the model will use for age and gender
+  API.get("/api/auth/me").then(u => {
+    document.getElementById("p-age").textContent = u.age != null ? `${u.age} years` : "age not set";
+    document.getElementById("p-gender").textContent = u.gender || "gender not set";
+    if (u.age == null || !u.gender)
+      document.getElementById("from-profile").insertAdjacentHTML("beforeend",
+        `<span class="caption" style="flex-basis:100%">Anything not set is filled with a typical value.</span>`);
+  }).catch(() => {});
 
   loadDisclaimer().then(meta => {
     META = meta;

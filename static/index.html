@@ -72,9 +72,9 @@
         <div class="field-grid">
           <div><label class="form-label" for="r-user">Username</label><input class="form-control" id="r-user" name="username" required minlength="3" autocomplete="username"></div>
           <div><label class="form-label" for="r-pass">Password</label><input class="form-control" id="r-pass" name="password" type="password" required minlength="6" autocomplete="new-password"></div>
-          <div><label class="form-label" for="r-age">Age</label><input class="form-control" id="r-age" name="age" type="number" min="0" max="120"></div>
+          <div><label class="form-label" for="r-age">Age</label><input class="form-control" id="r-age" name="age" type="number" min="0" max="120" required></div>
           <div><label class="form-label" for="r-gender">Gender</label>
-            <select class="form-select" id="r-gender" name="gender"><option value="">–</option><option>Male</option><option>Female</option></select></div>
+            <select class="form-select" id="r-gender" name="gender" required><option value="">Select</option><option>Male</option><option>Female</option></select></div>
         </div>
         <div><label class="form-label" for="reg-district">District</label>
           <select class="form-select" name="district" id="reg-district"><option value="">–</option></select>
@@ -88,6 +88,16 @@
           <span class="muted">patient</span><button type="button" data-demo="ravi:Patient@123">ravi · Patient@123</button>
           <span class="muted">hospital</span><button type="button" data-demo="sunrise:Hospital@123">sunrise · Hospital@123</button>
           <span class="muted">gov</span><button type="button" data-demo="admin:Admin@123">admin · Admin@123</button>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:8px">
+        <span class="caption">For developers · API documentation</span>
+        <p class="caption mb-0">Every screen in this app runs on a REST API. Try each endpoint live, with request and response examples.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn btn-ghost btn-sm" href="/docs" target="_blank" rel="noopener">Swagger UI (try it out)</a>
+          <a class="btn btn-ghost btn-sm" href="/redoc" target="_blank" rel="noopener">ReDoc (read-only)</a>
+          <a class="btn btn-ghost btn-sm" href="/openapi.json" target="_blank" rel="noopener">OpenAPI JSON</a>
         </div>
       </div>
     </div>

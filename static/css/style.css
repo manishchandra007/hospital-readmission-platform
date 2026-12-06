@@ -132,6 +132,15 @@ a:hover { color: var(--accent-ink); }
 .form-text { font-size: 12.5px; color: var(--muted-2); }
 .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
 @media (max-width: 560px) { .field-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Patient risk check: form across the page, result underneath */
+.stack-main { display: flex; flex-direction: column; gap: 20px; }
+#result { scroll-margin-top: 84px; }
+.field-grid.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.form-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 14px; align-items: end; }
+.form-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (max-width: 1100px) { .field-grid.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .field-grid.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } .form-top { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .field-grid.wide { grid-template-columns: minmax(0, 1fr); } .form-foot { flex-direction: column; align-items: stretch; } }
 .form-check-input:checked { background-color: var(--accent); border-color: var(--accent); }
 .form-check-input:focus { box-shadow: 0 0 0 3px rgba(39,71,201,.18); border-color: var(--accent); }
 

@@ -21,25 +21,29 @@
     </div>
   </div>
 
-  <div class="grid-main">
-    <!-- Form -->
+  <div class="stack-main">
+    <!-- Form: full width, fields in rows -->
     <section class="panel">
       <div class="panel-head"><h2 class="panel-title">Your report values</h2><span class="caption">All optional</span></div>
-      <p class="caption mb-0">Leave anything you don't know blank; the model fills it with a typical value.
-        The more you enter, the more reliable the result.</p>
-      <form id="risk-form" style="display:flex;flex-direction:column;gap:16px">
-        <div><label class="form-label" for="district">District</label>
-          <select class="form-select" name="district" id="district"><option value="">Use my profile district</option></select></div>
-        <div class="notice" id="from-profile" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-          <span>Age and gender come from your profile: <b id="p-age">…</b> · <b id="p-gender">…</b></span>
-          <a href="/records.html">View profile</a>
+      <form id="risk-form" style="display:flex;flex-direction:column;gap:18px">
+        <div class="form-top">
+          <div><label class="form-label" for="district">District</label>
+            <select class="form-select" name="district" id="district"><option value="">Use my profile district</option></select></div>
+          <div class="notice" id="from-profile" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <span>Age and gender come from your profile: <b id="p-age">…</b> · <b id="p-gender">…</b></span>
+            <a href="/records.html">View profile</a>
+          </div>
         </div>
-        <div class="field-grid" id="fields"></div>
-        <button class="btn btn-primary w-100" style="height:44px">Check my risk</button>
+        <div class="field-grid wide" id="fields"></div>
+        <div class="form-foot">
+          <p class="caption mb-0">Leave anything you don't know blank; the model fills it with a typical value.
+            The more you enter, the more reliable the result.</p>
+          <button class="btn btn-primary" style="height:44px;min-width:200px">Check my risk</button>
+        </div>
       </form>
     </section>
 
-    <!-- Result -->
+    <!-- Result: below the form -->
     <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
       <section class="panel" id="placeholder">
         <h2 class="panel-title">Your result will appear here</h2>
